@@ -1242,6 +1242,14 @@
     #flamRoot .strum-chip.on { background:var(--accent-color); color:#fff; border-color:var(--accent-color); font-weight:700; }
     .strum-grid-wrap { overflow-x:auto; margin:14px 0 6px; padding-bottom:4px; }
     .strum-grid { display:grid; gap:3px; min-width:max-content; }
+    /* Zwei Zeilen im selben Raster: oben die Zählzeiten, unten die Anschlag-Leiste.
+       Spalten sind fest (1fr bei gleicher Breite), damit ein breites Kästchen die Zahlen nicht verrückt. */
+    .strum-grid.two { grid-auto-rows: auto; }
+    .strum-grid.two .strum-cell.cnt { grid-row: 1; min-width:0; border-bottom:1px solid var(--card-border); }
+    .strum-grid.two .strum-cell:not(.cnt) { grid-row: 2; }
+    .strum-cell.hold { position:relative; border-right-style:dotted; }
+    .strum-cell.stroke.acc::after { content:""; position:absolute; left:24%; right:24%; bottom:4px; height:2px;
+      border-radius:2px; background:currentColor; opacity:.75; }
     .strum-cell { min-width:34px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:7px; border:1px solid var(--card-border); font-weight:700; font-size:1.25rem; background:var(--card-bg); color:var(--text-color); transition:background .06s; }
     .strum-cell.cnt { height:24px; font-size:0.78rem; border:none; background:transparent; color:var(--text-muted); }
     .strum-cell.cnt.beat { color:var(--text-color); font-weight:800; }
@@ -1256,12 +1264,19 @@
     .strum-cell.pick.hit { background:var(--accent-color); color:#fff; border-color:var(--accent-color); }
     .strum-cell.beatstart { border-left:2px solid var(--text-muted); }
     .strum-grid + .strum-grid, .strum-notation + .strum-notation { margin-top:10px; }
+    /* Notations-Karte und Zählzeiten-Zeile gehören zusammen – ein Absatz dazwischen zerreißt das Bild. */
+    .strum-notation + .strum-grid { margin-top:2px; }
     .strum-compact .strum-cell { min-width:0; font-size:1rem; border-radius:5px; }
     .strum-compact .strum-cell.acc { font-size:1.15rem; }
     .strum-compact .strum-cell.lbl { min-width:0; padding-right:2px; font-size:.72rem; }
     .strum-compact .strum-cell.cnt { font-size:.7rem; }
     .strum-compact .strum-cell.small { font-size:.7rem; }
     .strum-compact .strum-cell.pick { font-size:.8rem; }
+    .strum-compact .strum-cell.fing { min-height:42px; }
+    .strum-compact .strum-cell .fing { font-size:.55rem; }
+    .strum-cell.fing { flex-direction:column; height:auto; min-height:54px; padding:5px 0 4px; gap:1px; }
+    .strum-cell .fing { display:block; font-family:inherit; font-size:.63rem; font-weight:700; letter-spacing:.3px;
+      line-height:1.05; opacity:.78; max-width:100%; overflow:hidden; }
     .strum-cell.now { outline:3px solid #22d3ee; outline-offset:-2px; background:rgba(34,211,238,0.18); }
     .strum-cell.pick.hit.now { background:#0891b2; }
     .strum-notation { color: var(--text-color); background: var(--card-bg); border-radius: 10px; display:block; }
@@ -1277,6 +1292,7 @@
     .strum-notation .sn-tab { font-size: 13px; font-weight: 900; }
     .strum-notation .sn-fret { font-size: 13px; font-weight: 700; font-family: sans-serif; }
     .strum-notation .sn-acc { font-size: 15px; }
+    .strum-notation .sn-hand { font-size: 12px; }
     .strum-notation .sn-fing { font-size: 13px; font-style: italic; font-weight: 700; fill: var(--accent-color); }
     .strum-notation .sn-cnt { font-size: 12px; font-family: sans-serif; opacity: 0.6; }
     .strum-notation .sn-cnt.b { opacity: 1; font-weight: 800; }
@@ -2435,7 +2451,7 @@
       <p>Lerne Anschlag- und Zupfmuster – vom einfachen Grundschlag bis Travis-Picking, Bossa Nova und ungeraden Taktarten (3/4, 6/8, 12/8, 5/4, 7/8).</p>
       <ul>
         <li><strong>Anschlagen / Zupfen:</strong> Oben umschalten, dann ein Muster wählen. ⭐ = einfach, ⭐⭐ = mittel, ⭐⭐⭐ = fortgeschritten.</li>
-        <li><strong>Anzeige Anschlag:</strong> ↓ = Abschlag, ↑ = Aufschlag, fett = betont, ✕ = gedämpfter Schlag (Hand liegt auf den Saiten), B¹ = nur Basston (Grundton), B² = Wechselbass, · = Pause (Hand bewegt sich trotzdem weiter).</li>
+        <li><strong>Anzeige Anschlag:</strong> ↑ = Abschlag (die Hand schlägt nach unten), ↓ = Aufschlag (die Hand streicht nach oben) – dieselbe Lesart wie in den Videos; direkt unter dem Muster steht „🔎 So liest du die Kästchen“ mit allen Zeichen (dasselbe wie im 🔥 Flamenco-Modul); fett = betont, ✕ = gedämpfter Schlag (Hand liegt auf den Saiten), B¹ = nur Basston (Grundton), B² = Wechselbass, · = Pause (Hand bewegt sich trotzdem weiter).</li>
         <li><strong>Anzeige Zupfen:</strong> Die sechs Zeilen sind die Saiten (oben hohe e-Saite). Die Buchstaben sind die Finger der Anschlagshand: p = Daumen, i = Zeigefinger, m = Mittelfinger, a = Ringfinger. Die Saiten passen sich automatisch dem Akkord an.</li>
         <li><strong>Zählzeiten:</strong> Die obere Zeile zeigt, wie gezählt wird („1 + 2 +“ bzw. „1 e + e“ bei Sechzehnteln).</li>
         <li><strong>Akkorde:</strong> Einfach eintippen, z. B. „Am F C G“, oder einen Vorschlag antippen. „Takte pro Akkord“ legt fest, wie lange jeder Akkord bleibt.</li>
@@ -2443,8 +2459,8 @@
         <li><strong>🥁 Beats übernehmen:</strong> In derselben Auswahl wie die Akkordfolgen stehen unter „🥁 Meine Beats“ deine gespeicherten Beats und der aktuelle Beat. Übernommen werden die Akkorde mit deinen eigenen Griffen. Bleibt jeder Akkord 2 oder 4 Takte, wird „Takte pro Akkord“ passend eingestellt.</li>
         <li><strong>📥 Aus meinen Akkordfolgen:</strong> Holt eine selbst erstellte Folge – mit deinen eigenen Griffen. Beim Zupfen zeigt die Tab dann genau deine Saiten. Tippst du die Akkorde danach von Hand um, gelten wieder die normalen Griffe.</li>
         <li><strong>Akkord beim Zupfen:</strong> Neben der Tab (auf schmalen Bildschirmen darüber) stehen der aktuelle Akkord mit Griffbild und „danach: …“.</li>
-        <li><strong>Abspielen:</strong> ▶ spielt das Muster mit Gitarrenklang, auf Wunsch mit Metronom-Klick und Einzähler. Bei „🥁 Schlagzeug“ kannst du eine Schlagzeug-Begleitung dazuschalten (z. B. Rock, Pop, Bossa Nova; bei Mustern, die nicht im 4/4-Takt sind, eine einfache passend zur Taktart). Die gerade gespielte Stelle leuchtet. Tipp: erst langsam, Tempo nur erhöhen, wenn es sich locker anfühlt.</li>
-        <li><strong>✏️ Eigene Muster:</strong> „✏️ Eigenes Muster“ öffnet den Editor: Name, Taktart, Raster (Achtel, Sechzehntel, Triolen) und Tempo wählen, dann Kästchen antippen. Beim Anschlag wechselt jedes Antippen das Zeichen (· ↓ ↑ ✕ B¹ B²), beim Zupfen setzt es einen Punkt (Bass, Wechselbass, G-, H-, e-Saite) – mit Vorschau in Noten und Tabulatur. ▶ spielt schon während der Eingabe. Gespeicherte Muster stehen unter „✏️ Meine Muster“ und lassen sich bearbeiten oder löschen. „📋 Als Vorlage kopieren“ macht aus einem fertigen Muster ein eigenes zum Abwandeln. Deine Muster sind in der 💾-Sicherung enthalten.</li>
+        <li><strong>Abspielen:</strong> ▶ spielt das Muster mit Gitarrenklang, auf Wunsch mit Metronom-Klick und Einzähler. Bei „🥁 Schlagzeug“ kannst du eine Schlagzeug-Begleitung dazuschalten (z. B. Rock, Pop, Bossa Nova, Rumba (Flamenco-Cajón); bei Mustern, die nicht im 4/4-Takt sind, eine einfache passend zur Taktart). Die gerade gespielte Stelle leuchtet. Tipp: erst langsam, Tempo nur erhöhen, wenn es sich locker anfühlt.</li>
+        <li><strong>✏️ Eigene Muster:</strong> „✏️ Eigenes Muster“ öffnet den Editor: Name, Taktart, Raster (Achtel, Sechzehntel, Triolen) und Tempo wählen, dann Kästchen antippen. Beim Anschlag wechselt jedes Antippen das Zeichen (· ↑ ↓ ✕ B¹ B² 🖐 👊), beim Zupfen setzt es einen Punkt (Bass, Wechselbass, G-, H-, e-Saite) – mit Vorschau in Noten und Tabulatur. ▶ spielt schon während der Eingabe. Gespeicherte Muster stehen unter „✏️ Meine Muster“ und lassen sich bearbeiten oder löschen. „📋 Als Vorlage kopieren“ macht aus einem fertigen Muster ein eigenes zum Abwandeln. Deine Muster sind in der 💾-Sicherung enthalten.</li>
         <li><strong>🥁 Im Beat-Modul üben:</strong> Übernimmt Akkorde, Tempo und Taktart ins Beat-Modul. Dort spielt dann das Schlagzeug, und du spielst das Muster auf der Gitarre dazu.</li>
       </ul>
     </div>
@@ -2455,13 +2471,14 @@
         <h3>🔥 Flamenco für Anfänger</h3>
       </div>
       <ul>
-        <li><strong>Drei Lektionen der Reihe nach:</strong> erst das Gefühl (der Rumba-Anschlag), dann die Akkorde, dann das ganze Muster.</li>
+        <li><strong>Drei Lektionen in dieser Reihenfolge:</strong> 1. Das Gefühl (der Rumba-Anschlag in zwei Hälften), 2. das ganze Rumba-Muster, 3. die Akkorde und das Riff.</li>
         <li><strong>Zuerst das Video:</strong> Ganz oben in jeder Lektion liegt der Video-Knopf (mit Sprungmarken zu den Kapiteln). Beschrieben ist hier trotzdem alles – das Video ist eine Ergänzung.</li>
-        <li><strong>Stufenweise:</strong> Stufe 1, Stufe 2 oder beide nacheinander – jeder Teil lässt sich einzeln anhören und mitspielen. Bei den Akkorden übst du Schritt für Schritt: Wechsel, Hammer-on, dann der Rest.</li>
+        <li><strong>Erst eine Hälfte:</strong> In Lektion 1 übst du zuerst die zweite Hälfte (Schläge 5–8) – sie sitzt am schnellsten – dann die erste (1–4), dann beide zusammen. Bei der Rumba ist es umgekehrt: dort kommt <b>zuerst Teil 1 (1–4)</b>, genau wie im Video, dann Teil 2 mit dem Slap. Jede Hälfte läuft als eigener Loop und ohne Pause davor. Die kleine Nummer über jeder Zelle zeigt die echte Zählzeit. Bei den Akkorden geht es Schritt für Schritt: Wechsel, Hammer-on, dann der Rest.</li>
+        <li><strong>Deine Akkord-Folge:</strong> Unter dem Muster stellst du die Akkorde selbst zusammen: pro Akkord ein Feld mit ×1 bis ×8 Runden, ＋ für einen neuen Griff, den Namen antippen = nächster Griff, ✕ nimmt ihn raus. Vier Vorschläge (nur Em, je 1×, je 2×, ohne Akkorde) setzen alles auf einmal. Gewechselt wird pro Runde des Musters – bei vier Schlägen sind ×2 ein voller Takt, bei der vollen Acht ist ×1 ein Takt. Kurz vor dem Wechsel leuchtet der nächste Akkord auf.</li>
         <li><strong>Griffbilder und Riff:</strong> A, B, A(b9), B#11 und C9 stehen als Bild da. Das Riff A → B#11 → C9 läuft in der Schleife; ein Akkord im Riff lässt sich antippen und tauschen.</li>
-        <li><strong>Tempo, Beat, Loop:</strong> Zeitlupe am Anfang, der Klick dazu, und die Schleife, bis es sitzt.</li>
-        <li><strong>Üben, wo du willst:</strong> Der Knopf „➡️ In Anschlag &amp; Zupfen üben“ trägt Muster und Akkorde dorthin (von dort auch weiter in Beat &amp; Jam). Muster und Akkorde liegen gespeichert im Ordner „Flamenco“ und sind in der ganzen App wieder zu laden.</li>
-        <li><strong>Die Zeichen:</strong> 🖐 = Mano/Golpe (Flachhand auf die Decke, hier als Snare-Klang), ≡ = Fächer ab, ≈ = Fächer auf, ↓ und ↑ = Daumen oder Zeigefinger. dieselben Zeichen kannst du auch in eigenen Mustern in Anschlag &amp; Zupfen setzen.</li>
+        <li><strong>Tempo, Beat, Loop:</strong> Zeitlupe am Anfang und die Schleife, bis es sitzt. Der Beat-Knopf hat drei Stufen: <b>🔇 aus</b>, <b>⏱ Klick</b> (nur die Zählzeiten, wie ein Metronom) und <b>🥁 Rumba-Cajón</b> – ein richtiger Beat mit tiefem Schlag, Slap auf 2 und 4 und Achtel-Shaker. Der Cajón-Beat ist derselbe wie der Stil „Rumba (Flamenco)“ im Beat-Modul.</li>
+        <li><strong>Üben, wo du willst:</strong> „➡️ In Anschlag &amp; Zupfen üben“ trägt Muster und Akkorde dorthin – dort kannst du die Zeichen (—, =, ≡ und die Pfeile ↑ ↓) selbst in ein Muster setzen. „🥁 In Beat &amp; Jam üben“ öffnet das Beat-Modul mit dem Kit „🔥 Flamenco (Cajón)“ und dem Stil „Rumba“ und füllt den aktiven Takt mit dem Beat; deine anderen Takte bleiben unangetastet. Muster und Akkorde liegen gespeichert im Ordner „Flamenco“ und sind in der ganzen App wieder zu laden – die gespeicherten Muster bringen ihre Akkord-Folge gleich mit und setzen sie beim Laden in die Leiste der Lektion.</li>
+        <li><strong>Die Zeichen:</strong> 🖐 = Mano/Golpe auf die Saiten (heller Snare-Klang), 👊 = Klopfer auf den Korpus (dumpfer Tom-Klang, Golpe de tambora) – beide Klänge stecken im Zeichen, nicht in einem Schalter. — = ein Finger, = = zwei Finger (i·m), ≡ = drei Finger (i·m·a); ↑ = Abschlag und ↓ = Aufschlag an Daumen oder Zeigefinger, p · i · m · a = die Finger darunter. Im Modul erklärt „🔎 So liest du die Kästchen“ jedes Zeichen einzeln, in beiden Modulen steht der Finger (p · i · m · a) jetzt unter dem Zeichen.</li>
       </ul>
     </div>
     <div class="module-block" id="imb16">
@@ -2628,8 +2645,8 @@
         </div>
         <!-- Intervall-Bereich: eigene Bund-Leiste, damit die Tonleiter-Anzeige sie nicht mehr überschreibt -->
         <div class="theory-chip-row" id="intervalDirButtons">
-          <button class="theory-chip active" type="button" data-dir="up">↑ aufwärts</button>
-          <button class="theory-chip" type="button" data-dir="down">↓ abwärts</button>
+          <button class="theory-chip active" type="button" data-dir="up" title="Höher – vom Grundton aufwärts zählen">aufwärts</button>
+          <button class="theory-chip" type="button" data-dir="down" title="Tiefer – vom Grundton abwärts zählen">abwärts</button>
         </div>
         <div class="theory-chip-row" id="intervalButtons">
           <button class="theory-chip" data-semitones="1" data-label="kleine Sekunde">kleine Sekunde</button>
@@ -2958,19 +2975,32 @@
     showToast(t.value === 'auto' ? 'Anzeige: automatisch an den Ton angepasst' : 'Anzeige kommt ' + t.selectedOptions[0].text.replace('+', '') + ' später');
   });
   function initAudio() {
+    // Ein Context kann nach Schlafmodus/Audio-Unterbrechung endgültig geschlossen sein.
+    // Er darf dann nicht als vorhandener Context weiterverwendet werden.
+    if (audioCtx && audioCtx.state === 'closed') {
+      audioCtx = null; audioCtxLowPerf = null;
+      jamArpDelayChain = null; jamPadVoice = null;
+    }
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return; // Browser ohne Audio
       audioCtxLowPerf = jamLowPerf();
       // Sparsam: größerer Audio-Puffer = mehr Rechenzeit, keine Aussetzer (minimal spätere Reaktion)
       try { audioCtx = new AC({ latencyHint: audioCtxLowPerf ? 'playback' : 'interactive' }); }
-      catch (e) { audioCtx = new AC(); }
+      catch (e) { try { audioCtx = new AC(); } catch (e2) { audioCtx = null; } }
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
+    if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+      try { const resumed = audioCtx.resume(); if (resumed && resumed.catch) resumed.catch(() => {}); } catch (e) {}
     }
   }
 
+  // Wenn das Handy den Tab/Audioausgang schlafen gelegt hat: beim Zurückkehren wecken.
+  function wakeAudioIfNeeded() {
+    if (audioCtx && (audioCtx.state === 'closed' || audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) initAudio();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudioIfNeeded(); });
+  window.addEventListener('pageshow', wakeAudioIfNeeded);
+  window.addEventListener('focus', wakeAudioIfNeeded);
   window.addEventListener('pointerdown', initAudio, { once: false });
   window.addEventListener('touchstart', initAudio, { once: false });
 
@@ -3214,6 +3244,16 @@
   }
 
   const JAM_STYLE_PRESETS = {
+    rumba: {
+      kick:    [1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0],
+      snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+      hihat:   [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
+      crash:   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      bongoHi: [0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0],
+      bongoLo: [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+      bass:    [1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0],
+      arp:     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    },
     rock: {
       kick:    [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
       snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
@@ -3398,7 +3438,7 @@
 
   const JAM_STYLE_LABELS = {
     default: 'Standard (Taktart-Basis)', rock: 'Rock', pop: 'Pop', funk: 'Funk', soul: 'Soul',
-    jazz: 'Jazz', bossa: 'Bossa Nova', trap: 'Trap', idm: 'IDM', electrofunk: 'Electrofunk', electronic: 'Elektronisch',
+    jazz: 'Jazz', bossa: 'Bossa Nova', rumba: 'Rumba (Flamenco)', trap: 'Trap', idm: 'IDM', electrofunk: 'Electrofunk', electronic: 'Elektronisch',
     hiphop: 'Hip-Hop', breakbeat: 'Breakbeat', dnb: 'Drum & Bass', jungle: 'Jungle',
     house: 'House', techno: 'Techno', reggae: 'Reggae', disco: 'Disco'
   };
@@ -8032,7 +8072,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   function jamIsNewSound() { return true; } // immer der neue Klang
   const JAM_KITS = [
     ['standard', 'Standard'], ['acoustic', 'Akustisch'], ['808', '808 (Hip-Hop)'], ['909', '909 (House/Techno)'],
-    ['trap', 'Trap'], ['rock', 'Rock'], ['jazz', 'Jazz (Besen)'], ['latin', 'Latin'], ['8bit', '8-Bit (Videospiel)'], ['lofi', 'Lo-Fi (warm, Knistern)']
+    ['trap', 'Trap'], ['rock', 'Rock'], ['jazz', 'Jazz (Besen)'], ['latin', 'Latin'], ['flamenco', '🔥 Flamenco (Cajón)'], ['8bit', '8-Bit (Videospiel)'], ['lofi', 'Lo-Fi (warm, Knistern)']
   ];
   function jamValidKit(k) { return JAM_KITS.some(x => x[0] === k) ? k : 'standard'; }
   function jamKit() { return (jamIsNewSound() && state.jam && state.jam.kit) || 'standard'; }
@@ -8211,6 +8251,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     ctx = ctx || audioCtx;
     if (!jamIsNewSound()) { jamPlayNoise(time, duration, 900 + tone * 2600, 'bandpass', 0.6 * vol, ctx); return; }
     const kit = jamKit();
+    if (kit === 'flamenco') { flamCajon(time, 'slap', 1.15 * vol, ctx); return; }
     if (kit === '808' || kit === 'trap') { jamPlayClap(time, vol, tone, ctx, kit === 'trap'); return; }
     if (kit === 'jazz') { jamPlayBrush(time, vol, tone, ctx); return; }
     if (kit === 'latin') { jamPlayClave(time, vol, tone, ctx); return; }
@@ -8338,6 +8379,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     ctx = ctx || audioCtx;
     if (!jamIsNewSound()) { jamPlayNoise(time, 0.05, 5000 + tone * 6000, 'highpass', 0.25 * vol, ctx); return; }
     const kit = jamKit();
+    if (kit === 'flamenco') { flamCajon(time, 'shake', 1.1 * vol, ctx); return; }
     if (kit === '808') { jamPlayMetal(time, 0.3 * vol, tone, ctx, 0.035, 11000, 0.03, 0.35); return; }
     if (kit === 'trap') { jamPlayMetal(time, 0.32 * vol, tone, ctx, 0.025, 12000, 0.02, 0.35); return; }
     if (kit === '909') { jamPlayMetal(time, 0.24 * vol, tone, ctx, 0.11, 10000, 0.08, 0.35); return; } // offener, zischender
@@ -8374,6 +8416,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     if (!(vol > 0)) return; // stumm/Solo: nichts spielen (verhindert Abbruch)
     ctx = ctx || audioCtx;
     if (!jamIsNewSound()) { jamPlayNoise(time, 0.8, 3000 + tone * 6000, 'highpass', 0.35 * vol, ctx); return; }
+    if (jamKit() === 'flamenco') { flamCajon(time, 'clap', 1.1 * vol, ctx); return; }   // kein Becken beim Cajón: Klatschen
     jamPlayMetal(time, 0.14 * vol, tone, ctx, 1.3, 8000, 0.3, -0.25);
     const n = jamNoiseSource(ctx, time, 1.4);
     const hp = ctx.createBiquadFilter();
@@ -8388,6 +8431,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     if (!(vol > 0)) return; // stumm/Solo: nichts spielen (verhindert Abbruch)
     ctx = ctx || audioCtx;
     if (!ctx) { initAudio(); ctx = audioCtx; }
+    if (jamKit() === 'flamenco') { flamCajon(time, 'low', 1.25 * vol, ctx); return; }
     const startFreq = 90 + tone * 160;
     const endFreq = 30 + tone * 45;
     const isNew = jamIsNewSound();
@@ -8449,6 +8493,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     ctx = ctx || audioCtx;
     if (!ctx) { initAudio(); ctx = audioCtx; }
     const bkit = jamKit();
+    if (bkit === 'flamenco') { flamCajon(time, baseFreq >= 250 ? 'tone' : 'low', 1.1 * vol, ctx); return; }
     const pitchedFreq = baseFreq * (0.7 + tone * 0.7) * (bkit === 'latin' ? 0.75 : 1);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -11043,20 +11088,24 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   const FLAM_ORDER = ['A', 'B', 'Ab9', 'B11', 'C9', 'Em', 'H7F'];
   // Anschlag-Kürzel: Symbol + „wo wird angeschlagen?“ + PIMA-Kurzlabel
   const FLAM_TOK = {
-    m: ['🖐', 'Mano / Golpe – Flachhand auf die Decke, der Daumen bleibt an der tiefen E-Saite als Anker. Klang: Snare (hell) oder Tom (dumpf, wie aufs Holz) – unten umschalten', 'mano'],
-    M: ['🖐', 'Mano betont – gleiche Bewegung, etwas fester (Snare-Klang)', 'mano'],
-    v: ['↓', 'Daumen ab (P) – liegt auf der 6. Saite und gleitet durch alle Saiten', 'P ↓'],
-    V: ['↓', 'Daumen ab (P), betont', 'P ↓'],
-    g: ['↑', 'Daumen auf (P) – das Handgelenk dreht, die Hand öffnet sich', 'P ↑'],
-    G: ['↑', 'Daumen auf (P), betont', 'P ↑'],
-    r: ['≡', 'Fächer ab (i · m · a) – drei Fingernägel nacheinander über die Saiten', 'i·m·a ↓'],
-    R: ['≡', 'Fächer ab (i · m · a), betont', 'i·m·a ↓'],
-    f: ['≈', 'Fächer auf (a · m · i) – die Finger streichen zurück', 'a·m·i ↑'],
-    F: ['≈', 'Fächer auf (a · m · i), betont', 'a·m·i ↑'],
-    d: ['↓', 'Zeigefinger ab (i) über die Saiten', 'i ↓'],
-    D: ['↓', 'Zeigefinger ab (i), betont', 'i ↓'],
-    u: ['↑', 'Zeigefinger auf (i)', 'i ↑'],
-    U: ['↑', 'Zeigefinger auf (i), betont', 'i ↑'],
+    m: ['🖐', 'Mano / Golpe auf die Saiten – die Flachhand liegt auf den Saiten, der Daumen bleibt an der tiefen E-Saite als Anker. Klingt hell wie eine Snare', 'mano'],
+    M: ['🖐', 'Mano betont – gleiche Bewegung, etwas fester (heller Snare-Klang)', 'mano'],
+    k: ['👊', 'Klopfer auf den Korpus (Golpe de tambora) – die Flachhand trifft nur Holz, kein Saitenton. Klingt dumpf wie eine Tom', 'korpus'],
+    K: ['👊', 'Klopfer auf den Korpus betont – gleicher Weg, fester', 'korpus'],
+    v: ['—', 'Daumen ab (P) – Abschlag: er liegt auf der 6. Saite und gleitet durch alle Saiten', 'P ↑'],
+    V: ['—', 'Daumen ab (P), betont', 'P ↑'],
+    g: ['—', 'Daumen auf (P) – Aufschlag: das Handgelenk dreht, die Hand öffnet sich', 'P ↓'],
+    G: ['—', 'Daumen auf (P), betont', 'P ↓'],
+    w: ['=', 'Zwei Finger ab (i · m) – Zeige- und Mittelfinger schlagen gleichzeitig ab, ohne Ringfinger', 'i·m ↑'],
+    W: ['=', 'Zwei Finger ab (i · m), betont', 'i·m ↑'],
+    r: ['≡', 'Fächer ab (i · m · a) – Abschlag, drei Fingernägel nacheinander über die Saiten', 'i·m·a ↑'],
+    R: ['≡', 'Fächer ab (i · m · a), betont', 'i·m·a ↑'],
+    f: ['≡', 'Fächer auf (a · m · i) – Aufschlag, die Finger streichen zurück', 'a·m·i ↓'],
+    F: ['≡', 'Fächer auf (a · m · i), betont', 'a·m·i ↓'],
+    d: ['—', 'Zeigefinger ab (i) über die Saiten – Abschlag', 'i ↑'],
+    D: ['—', 'Zeigefinger ab (i), betont', 'i ↑'],
+    u: ['—', 'Zeigefinger auf (i) – Aufschlag', 'i ↓'],
+    U: ['—', 'Zeigefinger auf (i), betont', 'i ↓'],
     '-': ['·', 'Pause – die Hand pendelt in Ruhe weiter', '']
   };
   // Halbe Takte werden eigenständig geübt – ohne Pause davor
@@ -11089,18 +11138,18 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
         + 'Übe jeden Teil ganz langsam allein auf Em, bis du jeden einzelnen Schlag bewusst spielst.',
       chapters: [[22, 'Anschlagtechnik'], [103, 'Teil 1'], [121, 'Teil 2'], [254, 'Teil 3']],
       parts: [
-        { id: 't2', label: 'Zuerst: Teil 2 (5–8)', head: 'Zuerst Teil 2 – Schläge 5–8 auf Em (der Teil mit dem Slap)',
+        { id: 't1', label: 'Zuerst: Teil 1 (1–4)', head: 'Zuerst Teil 1 – Schläge 1–4 auf Em (so fängst du auch im Video an)',
+          steps: 'vgwg', count: ['1', '2', '3', '4'],
+          lines: [[1, 'Daumen ab – er liegt auf der tiefen E-Saite und gleitet durch alle Saiten'], [2, 'Daumen rauf'],
+                  [3, 'Zeige- und Mittelfinger ab (i · m, ohne Ringfinger)'], [4, 'Daumen rauf – die Hand öffnet sich']],
+          note: 'Vier Schläge hintereinander, ganz langsam – erst wenn sie sitzen, kommt der Teil mit dem Slap dazu.' },
+        { id: 't2', label: 'Dann: Teil 2 (5–8)', head: 'Dann Teil 2 – Schläge 5–8 auf Em (der Teil mit dem Slap)',
           steps: 'mudu', count: ['5', '6', '7', '8'],
           lines: [[5, 'Slap – Flachhand auf die Decke oder die Seite'], [6, 'Zeigefinger rauf, der Daumen liegt auf der E-Saite als Halt'],
                   [7, 'Zeigefinger ab'], [8, 'Zeigefinger rauf']],
-          note: 'Dieser Teil sitzt schneller, weil er dem Gefühl aus Lektion 1 fast gleich ist.' },
-        { id: 't1', label: 'Dann: Teil 1 (1–4)', head: 'Dann Teil 1 – Schläge 1–4 auf Em',
-          steps: 'vgrg', count: ['1', '2', '3', '4'],
-          lines: [[1, 'Daumen ab – er liegt auf der tiefen E-Saite und gleitet durch alle Saiten'], [2, 'Daumen rauf'],
-                  [3, 'Zeige- und Mittelfinger ab (mit den Nägeln)'], [4, 'Daumen rauf – die Hand öffnet sich']],
-          note: 'Teil 1 ist das Neue – deshalb danach einzeln und langsam üben.' }
+          note: 'Der Slap ist schon fast das Gefühl aus Lektion 1 – deshalb geht dieser Teil schneller.' }
       ],
-      modes: [{ label: '1) Zuerst: Teil 2 (5–8)', take: ['t2'] }, { label: '2) Dann: Teil 1 (1–4)', take: ['t1'] }, { label: '3) Alles zusammen (1–8)', take: ['t1', 't2'] }],
+      modes: [{ label: '1) Zuerst: Teil 1 (1–4)', take: ['t1'] }, { label: '2) Dann: Teil 2 (5–8)', take: ['t2'] }, { label: '3) Alles zusammen (1–8)', take: ['t1', 't2'] }],
       outro: 'Zum Abschluss der Akkordwechsel Em ↔ H7/F# – erst einzeln üben, bis er sitzt, dann unter dem laufenden Muster.'
     },
     {
@@ -11126,9 +11175,11 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   let flamState = null;
   let flamPlaying = false, flamTimer = null, flamNext = 0, flamIdx = 0, flamBar = 0, flamLesson = 'l1';
   function loadFlamState() {
-    const d = { temps: {}, mode: { l1: 0, l3: 0 }, drum: true, loop: true, done: {}, load: {}, riff: null, riffMode: 0, chg: {}, closed: {}, seq: {}, off: {}, pal: '', klang: 'snare' };
+    const d = { temps: {}, mode: { l1: 0, l3: 0 }, drum: 'beat', loop: true, done: {}, load: {}, riff: null, riffMode: 0, chg: {}, closed: {}, seq: {}, off: {}, pal: '' };
     try { Object.assign(d, JSON.parse(localStorage.getItem(FLAM_KEY) || '{}')); } catch (e) {}
     if (!d.mode) d.mode = { l1: 0, l3: 0 };
+    // alter Bestand: an/aus wird die neue dreistufige Wahl (an = der Rumba-Beat)
+    d.drum = d.drum === true ? 'beat' : (d.drum === 'klick' || d.drum === 'beat' || d.drum === 'aus' ? d.drum : 'aus');
     if (!d.temps) d.temps = {};
     if (!d.chg) d.chg = {};
     if (!d.closed) d.closed = {};
@@ -11173,6 +11224,48 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   function flamTokHtml(t) {
     const d = FLAM_TOK[t] || ['·', '', ''];
     return `<span class="s">${d[0]}</span>` + (d[2] ? `<span class="f">${d[2]}</span>` : '');
+  }
+  // 🔎 Zeichen-Legende – derselbe Text im Flamenco-Modul und in Anschlag & Zupfen.
+  //    Ein Zeichen, eine Bedeutung: deshalb hier zentral gebaut und nicht zweimal erfunden.
+  const FLAM_SIGNS = [
+    ['—', '1 Finger', 'ein Fingernagel; der kleine Pfeil darunter zeigt die Richtung'],
+    ['=', '2 Finger', 'Zeige- und Mittelfinger (i · m); der kleine Pfeil darunter zeigt die Richtung'],
+    ['≡', '3 Finger', 'Zeige-, Mittel- und Ringfinger (i · m · a); der kleine Pfeil darunter zeigt die Richtung'],
+    ['↑', 'Abschlag', 'Richtung des kleinen Pfeils: über die Saiten nach unten'],
+    ['↓', 'Aufschlag', 'Richtung des kleinen Pfeils: von unten zurück nach oben'],
+    ['🖐', 'Mano / Golpe', 'die Flachhand auf die Saiten – heller Cajón-Schlag'],
+    ['👊', 'Klopfer', 'die Flachhand auf das Holz – dumpf wie eine Tom, kein Saitenton'],
+    ['·', 'Pause', 'nichts gespielt – die Hand pendelt in Ruhe weiter'],
+    ['✕', 'Gedämpft', 'die Hand liegt kurz auf den Saiten – perkussiv, kein Ton'],
+    ['B¹', 'Basston', 'nur der Grundton des Akkords'],
+    ['B²', 'Wechselbass', 'Grundton und die nächste tiefe Saite im Wechsel']
+  ];
+  function flamSignLegend(mode) {
+    if (mode !== 'flam' && mode !== 'strum') return '';
+    // ✕, B¹ und B² gibt es nur in Anschlag & Zupfen – im Flamenco-Kästchen stehen sie nie.
+    const list = mode === 'flam' ? FLAM_SIGNS.filter(s => '✕B¹B²'.indexOf(s[0]) < 0) : FLAM_SIGNS;
+    const chips = list.map(s => `<span style="display:inline-block; margin:2px 8px 2px 0; padding:2px 8px; border-radius:8px; background:rgba(128,128,128,.13);"><b style="font-size:1.02rem;">${s[0]}</b> ${s[1]} <span style="opacity:.78;">– ${s[2]}</span></span>`).join('');
+    const kopf = mode === 'flam'
+      ? '<b>🔎 So liest du die Kästchen</b><br>Jedes Kästchen ist ein Schlag: <b>oben</b> die Zählzeit, <b>in der Mitte</b> das Zeichen für die Bewegung, <b>darunter</b> die kleinen Buchstaben der Finger.'
+      : '<b>🔎 So liest du die Kästchen</b><br>Jedes Kästchen ist ein Anschlag: <b>oben</b> die Zählzeit, <b>in der Mitte</b> das Zeichen für die Bewegung, <b>darunter</b> der Finger. Die Kästchen sind so breit, wie der Klang hält; ein gepunkteter Rand rechts heißt: er hält an. Unter der Notation steht pro Schlag dasselbe Zeichen wie im Flamenco-Modul, die Notation darüber (⊓ und V) ist dieselbe Sprache, nur als Notenbild.';
+    const pima = 'Die Buchstaben sind deine Anschlagshand: <b>p</b> = Daumen, <b>i</b> = Zeigefinger, <b>m</b> = Mittelfinger, <b>a</b> = Ringfinger. Das große Zeichen sagt, <b>was die Hand tut</b> – der Buchstabe sagt, <b>welcher Finger</b> es macht. Deshalb kann dasselbe Zeichen einmal Daumen und einmal Zeigefinger meinen.';
+    const beton = 'Betont heißt: derselbe Weg, nur fester. Im <b>✏️ Muster-Editor</b> tippst du ein Kästchen so lange an, bis das richtige Zeichen dasteht – die fette Variante ist betont. '
+      + (mode === 'flam' ? 'In den Lektions-Kästchen ist das nicht am Zeichen zu sehen, dafür am Klang zu hören.'
+                          : 'In den Kästchen über dieser Erklärung ist das nicht am Zeichen zu sehen, dafür am Klang zu hören.');
+    const woher = mode === 'flam'
+      ? 'Weil hier unter jedem Kästchen der Buchstabe steht, siehst du den Finger direkt – dasselbe steht jetzt auch in <b>Anschlag &amp; Zupfen</b> unter den Kästchen.'
+      : 'Welcher Finger gemeint ist, steht jetzt <b>unter</b> dem Zeichen im Kästchen – bei Daumen, Fächern und Händen immer, bei den normalen Abschlägen nur, wo ein Finger dazugehört (Flamenco-Muster). Bei eigenen Mustern steht er in der grauen Musterbeschreibung über dem Muster.';
+    const quer = mode === 'flam'
+      ? 'Dieselben Zeichen und dieselbe Erklärung findest du in <b>Anschlag &amp; Zupfen</b> – ein Zeichen, eine Bedeutung.'
+      : 'Dieselben Zeichen und dieselbe Erklärung findest du im <b>🔥 Flamenco-Modul</b> – ein Zeichen, eine Bedeutung.';
+    return `<div class="${mode === 'flam' ? 'flam-tips' : 'jam-hint'}" style="margin:${mode === 'flam' ? '0 0 10px' : '8px 0 0'}; font-size:.8rem; line-height:1.6;">
+      ${kopf}
+      <div style="margin-top:7px;">${chips}</div>
+      <div style="margin-top:6px;">${pima}</div>
+      <div style="margin-top:5px; opacity:.88;">${beton}</div>
+      <div style="margin-top:5px; opacity:.88;">${woher}</div>
+      <div style="margin-top:5px; opacity:.88;">${quer}</div>
+    </div>`;
   }
   // Was gerade zu sehen und zu hören ist
   // ---- Akkord-Folge: welcher Griff, und wie lange er hält (1 Runde = ein Durchgang des Musters) ----
@@ -11254,7 +11347,66 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     // Anschlag: die flache Hand auf dem Holz
     try { jamPlayNoise(t, 0.032, 760, 'bandpass', 0.62 * v, ctx); } catch (e) {}
   }
-  function flamKlang() { return flamState && flamState.klang === 'tom' ? 'tom' : 'snare'; }
+  // ---- Cajón-Schläge (Flamenco-Beat) ----
+  // 'low' = tiefer Schlag in die Handfläche, 'slap' = trockener Schlag auf die Fellplatte,
+  // 'tone' = heller Ton auf das Fell, 'shake' = Schüttel-Palmas, 'clap' = Klatschen.
+  // Bewusst ohne jamPlaySnare/jamPlayKick gebaut – die fragen sonst das Kit ab (Hinweis: Rekursion).
+  function flamCajon(t, kind, vol = 1, ctx0 = null) {
+    const ctx = ctx0 || audioCtx; if (!ctx) return;
+    const out = (() => { try { return jamOut(ctx, 0.16, -0.12); } catch (e) { return ctx.destination; } })();
+    const v = Math.max(0.04, Math.min(1.4, vol));
+    if (kind === 'shake') { try { jamPlayNoise(t, 0.03, 6400, 'highpass', 0.2 * v, ctx); } catch (e) {} return; }
+    if (kind === 'clap') { try { jamPlayClap(t, 0.7 * v, 0.5, ctx, false); } catch (e) {} return; }
+    if (kind === 'low') { flamPlayTom(t, 1.08 * v, ctx); return; }
+    if (kind === 'tone') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(255, t);
+      o.frequency.exponentialRampToValueAtTime(168, t + 0.07);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.72 * v, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.16);
+      try { jamPlayNoise(t, 0.014, 1500, 'bandpass', 0.3 * v, ctx); } catch (e) {}
+      return;
+    }
+    // 'slap': heller, sehr kurzer Anschlag + schneller Tonabfall
+    const n = jamNoiseSource(ctx, t, 0.07);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 2100; bp.Q.value = 0.75;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.9 * v, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    n.connect(bp); bp.connect(ng); ng.connect(out);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(430, t);
+    o.frequency.exponentialRampToValueAtTime(190, t + 0.05);
+    g.gain.setValueAtTime(0.46 * v, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.1);
+  }
+  // Das Beat-Muster: derselbe Rumba-Beat wie der Stil „Rumba“ im Beat-Modul
+  function flamBeatPat() {
+    if (flamBeatPat.c) return flamBeatPat.c;
+    try { flamBeatPat.c = getPatternForStyle('rumba', '4/4'); } catch (e) { flamBeatPat.c = null; }
+    return flamBeatPat.c;
+  }
+  // N Schrittchen des Musters über die 16 Rasterpunkte des Beats legen
+  function flamBeatStep(ctx, N, i, t, sd) {
+    const pat = flamBeatPat(); if (!pat || !(N > 0)) return;
+    const D = 16, V = JAM_DEFAULT_VOLUMES, f = 0.52;
+    for (let j = Math.ceil(i * D / N - 1e-9); j < (i + 1) * D / N - 1e-9; j++) {
+      const tt = t + (j * N / D - i) * sd;
+      try {
+        if (pat.kick && pat.kick[j]) flamCajon(tt, 'low', V.kick * f, ctx);
+        if (pat.snare && pat.snare[j]) flamCajon(tt, 'slap', V.snare * f, ctx);
+        if (pat.hihat && pat.hihat[j]) flamCajon(tt, 'shake', V.hihat * f, ctx);
+        if (pat.bongoHi && pat.bongoHi[j]) flamCajon(tt, 'tone', V.bongoHi * f * 0.8, ctx);
+      } catch (e) {}
+    }
+  }
+  function flamDrumMode() { const d = flamState && flamState.drum; return d === true ? 'beat' : (d === 'klick' || d === 'beat' ? d : 'aus'); }
   function flamPatternChords(cp) {
     if (!cp) return [];
     if (Array.isArray(cp.flamKeys) && cp.flamKeys.length) return cp.flamKeys.filter(k => FLAM_CH[k]);
@@ -11293,14 +11445,30 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     const hi = () => ringing().filter(i => i >= 2).reverse();
     const gap = jamLowPerf() ? 0.017 : 0.011;
     const w = (first ? 1.06 : 1) * g;
-    if (tok === 'm' || tok === 'M') {
+    if (tok === 'm' || tok === 'M') {   // Mano auf die Saiten – hell, mit Saiten-Anschlag (Snare)
       strumDamp(ctx, t);
       const v = (tok === 'M' ? 0.8 : 0.66) * w;
-      try { if (flamKlang() === 'tom') flamPlayTom(t, (tok === 'M' ? 0.85 : 1) * v, ctx); else jamPlaySnare(t, v, 0.5, ctx, 0.12); } catch (e) {}
+      try { flamCajon(t, 'slap', 1.6 * v, ctx); } catch (e) {}
+      return;
+    }
+    if (tok === 'k' || tok === 'K') {   // Klopfer auf den Korpus – nur Holz, dumpf (Tom)
+      try { flamPlayTom(t, (tok === 'K' ? 0.95 : 0.8) * w, ctx); } catch (e) {}
       return;
     }
     if (tok === 'v' || tok === 'V') { const v = (tok === 'V' ? 1 : 0.86) * w; ringing().forEach((si, k) => { strumDamp(ctx, t + k * gap, si); strumPluck(ctx, pitch(si), t + k * gap, v * 0.95, si, 1.6); }); return; }
     if (tok === 'g' || tok === 'G') { const v = (tok === 'G' ? 0.92 : 0.72) * w; hi().forEach((si, k) => strumPluck(ctx, pitch(si), t + k * gap, v, si, 1.4)); return; }
+    if (tok === 'w' || tok === 'W') { // i + m gleichzeitig ab; kein dritter Ringfinger-Anschlag
+      const v = (tok === 'W' ? 0.92 : 0.78) * w, list = hi();
+      list.forEach((si, k) => {
+        const at = t + k * 0.005;
+        strumDamp(ctx, at, si);
+        // Zwei Nägel treffen denselben Abwärtsstrich zur selben Zeit; die leicht anderen
+        // Pegel/Ausklingzeiten geben dem Doppelschlag Körper, ohne einen dritten Impuls.
+        strumPluck(ctx, pitch(si), at, v * 0.54, si, 1.25);
+        strumPluck(ctx, pitch(si), at, v * 0.46, si, 1.15);
+      });
+      return;
+    }
     if (tok === 'r' || tok === 'R' || tok === 'f' || tok === 'F') {
       const down = tok === 'r' || tok === 'R', v = (tok === 'R' || tok === 'F' ? 0.95 : 0.8) * w;
       const list = down ? ringing().slice(1) : hi();
@@ -11329,7 +11497,9 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
       const chip = flamBarToChip(flamLesson, flamBar);
       const ck = FLAM_CH[kc] ? kc : 'Em';
       flamPlayTok(audioCtx, steps[flamIdx], FLAM_CH[ck].frets, flamNext, flamIdx === 0);
-      if (flamState.drum && flamIdx % unit === 0) { try { strumClick(audioCtx, flamNext, flamIdx === 0); } catch (e) {} }
+      const dm = flamDrumMode();
+      if (dm === 'klick') { if (flamIdx % unit === 0) { try { strumClick(audioCtx, flamNext, flamIdx === 0); } catch (e) {} } }
+      else if (dm === 'beat') { try { flamBeatStep(audioCtx, steps.length, flamIdx, flamNext, sd); } catch (e) {} }
       const st = flamIdx, delay = Math.max(0, (flamNext - audioCtx.currentTime) * 1000 + audioLagMs());
       const last = st === steps.length - 1;
       setTimeout(() => { if (!flamPlaying) return; flamShowStep(st); flamHotChip(chip); if (last) flamFlashNext(chip); }, delay);
@@ -11391,6 +11561,28 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     switchToModule(12); window.scrollTo(0, 0);
     showToast('🪕 „Flamenco · ' + L.title + '“ ist geladen – ▶ drücken und mitspielen.');
   }
+  // Rüber ins Beat-Modul: Kit und Stil voreinstellen, den aktiven Takt mit dem Beat füllen
+  function flamToJam() {
+    const L = FLAM_LESSONS.find(x => x.id === flamLesson);
+    flamStop();
+    try { hideHome(); } catch (e) {}
+    try { switchToModule(MODULES.findIndex(m => m.type === 'jam')); } catch (e) {}
+    window.scrollTo(0, 0);
+    // erst das Modul oeffnen (es baut sonst seinen gespeicherten Zustand neu auf), dann Kit und Stil setzen
+    try {
+      if (!state.jam) initJamState();
+      state.jam.kit = 'flamenco';
+      state.jam.rhythmStyle = 'rumba';
+      const bars = state.jam.bars || [];
+      if (bars.length) {
+        const i = Math.max(0, Math.min(bars.length - 1, state.jam.activeBar | 0));
+        bars[i].pattern = getPatternForStyle('rumba', state.jam.timeSig || '4/4');
+      }
+      renderJamModule();
+      scheduleJamAutosave();
+    } catch (e) {}
+    showToast('🥁 Beat & Jam: Kit „🔥 Flamenco (Cajón)“ und Stil „Rumba“ sind an' + (L ? ' – weiter mit „' + L.title + '“.' : '.'));
+  }
   function renderFlam() {
     if (!flamState) flamState = loadFlamState();
     const root = document.getElementById('flamRoot'); if (!root) return;
@@ -11408,7 +11600,9 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     <div class="flam-tips" style="margin:10px 0;"><b>💡 So nutzt du das Modul</b><br>
       Am sinnvollsten ist es, dir <b>zuerst das Video</b> der Lektion anzusehen – hier übst du dann
       mit Tempo, Beat und Griffbildern nach. Alles Wichtige steht auch hier, das Video ist eine Ergänzung.
-      Und: <b>zuerst der leichtere Teil</b>, dann der neue, dann beides zusammen.</div>`;
+      Und: <b>zuerst der leichtere Teil</b>, dann der neue, dann beides zusammen –
+      bei Lektion 1 ist das die zweite Hälfte (Schläge 5–8), bei der Rumba <b>Teil 1</b>, genau wie im Video.</div>
+      ${flamSignLegend('flam')}`;
     FLAM_LESSONS.forEach(L => {
       if (!flamState.closed) flamState.closed = {};
       const open = !flamState.closed[L.id];
@@ -11481,9 +11675,10 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
         if (L.outro) h += `<div class="flam-beats" style="margin-top:8px; font-size:.8rem;">${L.outro}</div>`;
         h += `<div class="row" style="gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
           <button type="button" class="btn" data-flamplay="${L.id}">${flamPlaying && flamLesson === L.id ? '⏸ Stopp' : L.playLabel}</button>
-          <button type="button" class="btn btn-secondary" data-flamdrum="1" ${flamState.drum ? '' : 'style="opacity:.6;"'}>🥁 Beat: ${flamState.drum ? 'an' : 'aus'}</button>
+          <button type="button" class="btn btn-secondary" data-flamdrum="1" ${flamDrumMode() === 'aus' ? 'style="opacity:.6;"' : ''} title="Klick = nur die Zählzeiten. Rumba-Cajón = der echte Beat (tiefer Schlag, Slap auf 2 und 4, Achtel-Shaker) – derselbe Beat wie der Stil „Rumba“ im Beat-Modul.">
+            ${flamDrumMode() === 'beat' ? '🥁 Beat: Rumba-Cajón' : flamDrumMode() === 'klick' ? '⏱ Beat: Klick (Zählzeiten)' : '🔇 Beat: aus'}
+          </button>
           <button type="button" class="btn btn-secondary" data-flamloop="1" ${flamState.loop ? '' : 'style="opacity:.6;"'}>🔁 Loop: ${flamState.loop ? 'an' : 'aus'}</button>
-          <button type="button" class="btn btn-secondary" data-flamklang="1" ${flamKlang() === 'tom' ? '' : 'style="opacity:.72;"'} title="Klang für den Schlag auf den Korpus (Golpe)">${flamKlang() === 'tom' ? '🔊 Tom – dumpf (Korpus)' : '🥁 Golpe – Snare-Klang'}</button>
         </div>
         <div class="row" style="gap:8px; flex-wrap:wrap; align-items:center;">
           <label style="font-weight:600; font-size:.85rem;">Tempo:</label>
@@ -11493,9 +11688,15 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
         </div>
         <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:8px;">
           <button type="button" class="btn btn-secondary" data-flamtransfer="${L.id}">➡️ In Anschlag & Zupfen üben</button>
+          <button type="button" class="btn btn-secondary" data-flamjam="${L.id}" title="Beat & Jam öffnen, mit dem Flamenco-Kit und dem Rumba-Beat">🥁 In Beat & Jam üben</button>
           <button type="button" class="btn btn-secondary" data-flamsave="${L.id}">💾 Als Flamenco-Muster speichern</button>
           <button type="button" class="btn btn-secondary" data-flamdone="${L.id}" ${done[L.id] ? 'style="opacity:.6;"' : ''}>${done[L.id] ? '✓ geübt – zurücksetzen' : '✓ Als geübt markieren'}</button>
         </div>
+        <div class="flam-beats" style="margin-top:8px; font-size:.78rem; opacity:.9; line-height:1.5;">
+          <b>Dasselbe übst du auch woanders:</b> in <b>Anschlag & Zupfen</b> trägst du die Schläge selbst ein
+          (↑ Abschlag, ↓ Aufschlag, 🖐 Mano auf die Saiten, 👊 Klopfer auf den Korpus), legst Akkorde dazu und speicherst dein Muster.
+          In <b>Beat & Jam</b> spielst du über einem eigenen Takt: Kit „🔥 Flamenco (Cajón)“ und Stil „Rumba (Flamenco)“ wählen –
+          das ist genau der Beat, den der Knopf „🥁 Beat“ hier hört.</div>
         <div class="row" style="gap:8px; align-items:center; margin-top:6px;">
           <label style="font-size:.8rem;">📂 Geladenes Muster:</label>
           <select data-flamload="${L.id}" style="${sel} max-width:60%;">
@@ -11559,17 +11760,17 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
       flamSeqSet(id, sq); if (flamPlaying && flamLesson === id) { flamIdx = 0; flamBar = 0; }
       renderFlam();
     });
-    on('[data-flamklang]', () => { flamState.klang = flamKlang() === 'tom' ? 'snare' : 'tom'; saveFlam(); renderFlam(); });
     on('[data-flamriff]', e => {
       const a = flamActive('l2'), i = +e.currentTarget.dataset.flamriff;
       const seq = a.chords.slice(); seq[i] = FLAM_ORDER[(FLAM_ORDER.indexOf(seq[i]) + 1) % FLAM_ORDER.length];
       flamState.riff = seq; saveFlam(); renderFlam();
     });
-    on('[data-flamdrum]', () => { flamState.drum = !flamState.drum; saveFlam(); renderFlam(); });
+    on('[data-flamdrum]', () => { const nx = { aus: 'klick', klick: 'beat', beat: 'aus' }; flamState.drum = nx[flamDrumMode()]; saveFlam(); renderFlam(); });
     on('[data-flamloop]', () => { flamState.loop = !flamState.loop; saveFlam(); renderFlam(); });
     on('[data-flamdone]', e => { flamLesson = e.currentTarget.dataset.flamdone; flamMarkDone(flamLesson); });
     on('[data-flamplay]', e => { const id = e.currentTarget.dataset.flamplay; if (flamPlaying && flamLesson === id) { flamStop(); renderFlam(); return; } flamLesson = id; flamStart(); });
     on('[data-flamtransfer]', e => { flamLesson = e.currentTarget.dataset.flamtransfer; flamTransfer(); });
+    on('[data-flamjam]', e => { flamLesson = e.currentTarget.dataset.flamjam; flamToJam(); });
     on('[data-flamsave]', e => { flamSave(e.currentTarget.dataset.flamsave); });
     on('[data-flamtemporeset]', e => { const id = e.currentTarget.dataset.flamtemporeset; delete flamState.temps[id]; saveFlam(); restart(id); renderFlam(); });
     root.querySelectorAll('[data-flamtempo]').forEach(el => el.addEventListener('input', e => {
@@ -11616,13 +11817,13 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     { id:'s_funk', kind:'strum', level:3, name:'Funk mit Dämpfern', sig:'4/4', unit:4, bpm:80, steps:'D-xudux-D-xudux-', tip:'Locker aus dem Handgelenk in Sechzehnteln. Die ✕ sind perkussive, gedämpfte Schläge.' },
     { id:'s_54', kind:'strum', level:3, name:'5/4 („Take Five“-Gefühl)', sig:'5/4', unit:2, bpm:90, steps:'D-duD-D-u-', tip:'Fünf Schläge, gefühlt als 3 + 2: EINS zwei drei VIER fünf.' },
     { id:'s_78', kind:'strum', level:3, name:'7/8 (2 + 2 + 3)', sig:'7/8', unit:2, bpm:90, steps:'D-D-D-u', count:['1','2','1','2','1','2','3'], tip:'Gezählt: 1 2 – 1 2 – 1 2 3. Die letzte Gruppe ist eine Achtel länger. Typisch für Balkan-Musik.' },
-    // ---- Flamenco (Anschlagsymbole: 🖐 Mano · ≡ Fächer ab · ≈ Fächer auf · ↓↑ Daumen/Zeigefinger) ----
+    // ---- Flamenco (Anschlagsymbole: 🖐 Mano · 👊 Korpus · — ein Finger · = zwei Finger · ≡ drei Finger · ↑/↓ Richtung) ----
     { id:'f_anfang', kind:'strum', flam:true, level:1, name:'Flamenco · Zuerst: Schläge 5–8', sig:'4/4', unit:2, bpm:84, steps:'mudu', count:['5','6','7','8'], chords:'Em', tip:'Die zweite Vierergruppe direkt hintereinander – ohne Pause davor: Flachhand auf die Decke, dann Zeigefinger rauf – runter – rauf. Der Daumen bleibt als Anker an der tiefen E-Saite.' },
     { id:'f_erste', kind:'strum', flam:true, level:2, name:'Flamenco · Dann: Schläge 1–4', sig:'4/4', unit:2, bpm:84, steps:'mfrg', count:['1','2','3','4'], chords:'Em', tip:'Der erste Teil allein: Mano – alle Finger rauf – alle Finger runter (i·m·a) – Daumen rauf. Klein bewegen, nicht drücken.' },
     { id:'f_rumba', kind:'strum', flam:true, level:2, name:'Flamenco · Volle Acht (beide Teile)', sig:'4/4', unit:2, bpm:84, steps:'mfrgmudu', chords:'Em', tip:'Beide Vierergruppen hintereinander. Im Flamenco-Modul stellt du auf „🎸 Em ↔ H7/F#“ um – dann wechselt die Begleitung pro Takt.' },
-    { id:'f_rumba_t2', kind:'strum', flam:true, level:1, name:'Flamenco · Rumba-Muster: Teil 2 (5–8)', sig:'4/4', unit:2, bpm:76, steps:'mudu', count:['5','6','7','8'], chords:'Em', tip:'Zuerst üben: Slap mit der Flachhand, dann Zeigefinger rauf – runter – rauf. Der Daumen liegt auf der E-Saite als Halt.' },
-    { id:'f_rumba_t1', kind:'strum', flam:true, level:2, name:'Flamenco · Rumba-Muster: Teil 1 (1–4)', sig:'4/4', unit:2, bpm:76, steps:'vgrg', count:['1','2','3','4'], chords:'Em', tip:'Dann der neue Teil: Daumen durch die Saiten, Daumen zurück, Zeige- und Mittelfinger mit den Nägeln, Daumen zurück. Ganz langsam, Schlag für Schlag.' },
-    { id:'f_rumba_full', kind:'strum', flam:true, level:3, name:'Flamenco · Rumba-Muster komplett (1–8)', sig:'4/4', unit:2, bpm:76, steps:'vgrgmudu', chords:'Em', tip:'Alles zusammen – der Daumen liegt schon bereit für den ersten Schlag.' },    // ---- Zupfen ----
+    { id:'f_rumba_t1', kind:'strum', flam:true, level:1, name:'Flamenco · Rumba-Muster: Teil 1 (1–4)', sig:'4/4', unit:2, bpm:76, steps:'vgwg', count:['1','2','3','4'], chords:'Em', tip:'Zuerst (wie im Video): Daumen durch die Saiten, Daumen zurück, Zeige- und Mittelfinger (i · m) mit den Nägeln, Daumen zurück. Ganz langsam, Schlag für Schlag.' },
+    { id:'f_rumba_t2', kind:'strum', flam:true, level:2, name:'Flamenco · Rumba-Muster: Teil 2 (5–8)', sig:'4/4', unit:2, bpm:76, steps:'mudu', count:['5','6','7','8'], chords:'Em', tip:'Dann der Teil mit dem Slap: Flachhand auf die Decke, danach Zeigefinger rauf – runter – rauf. Der Daumen liegt auf der E-Saite als Halt.' },
+    { id:'f_rumba_full', kind:'strum', flam:true, level:3, name:'Flamenco · Rumba-Muster komplett (1–8)', sig:'4/4', unit:2, bpm:76, steps:'vgwgmudu', chords:'Em', tip:'Alles zusammen – erst Teil 1, dann der Slap. Der Daumen liegt schon bereit für den ersten Schlag.' },    // ---- Zupfen ----
     { id:'p_arp', kind:'pick', level:1, name:'Arpeggio aufwärts (p i m a)', sig:'4/4', unit:2, bpm:70, steps:['p:B','i:3','m:2','a:1','m:2','i:3','m:2','i:3'], tip:'Daumen auf den Basston, dann Zeige-, Mittel- und Ringfinger nacheinander auf G-, H- und e-Saite.' },
     { id:'p_thumb', kind:'pick', level:1, name:'Daumen-Wechselbass', sig:'4/4', unit:2, bpm:70, steps:['p:B+i:3+m:2+a:1','-','p:B2','-','p:B+i:3+m:2+a:1','-','p:B2','-'], tip:'Auf 1 und 3 Daumen und drei Finger gleichzeitig („zupfen wie greifen“), auf 2 und 4 nur der Daumen auf dem Wechselbass.' },
     { id:'p_waltz', kind:'pick', level:1, name:'Walzer gezupft', sig:'3/4', unit:2, bpm:80, steps:['p:B','-','i:3+m:2+a:1','-','i:3+m:2+a:1','-'], tip:'Bass – Akkord – Akkord. Die drei Finger zupfen gleichzeitig.' },
@@ -11757,12 +11958,13 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   // ---------- Eigene Muster ----------
   const STRUM_CUSTOM_KEY = 'guitartrainer_strum_custom';
   const STRUM_EDIT_SIGS = ['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '9/8', '12/8'];
-  const STRUM_CYCLE = ['-', 'd', 'D', 'u', 'U', 'x', 'b', 'B', 'm', 'r', 'f', 'v', 'g'];
+  const STRUM_CYCLE = ['-', 'd', 'D', 'u', 'U', 'x', 'b', 'B', 'm', 'k', 'w', 'W', 'r', 'f', 'v', 'g'];
   const FLAM_ED_TOK = { '-': 'Pause – weiterpendeln', d: 'Abschlag', D: 'Abschlag (betont)', u: 'Aufschlag', U: 'Aufschlag (betont)', x: 'gedämpfter Schlag', b: 'Basston', B: 'Wechselbass',
-    m: 'Golpe / Mano', M: 'Golpe / Mano (betont)', v: 'Daumen ab (P)', V: 'Daumen ab (P), betont', g: 'Daumen auf (P)', G: 'Daumen auf (P), betont',
-    r: 'Fächer ab (i·m·a)', R: 'Fächer ab (i·m·a), betont', f: 'Fächer auf (a·m·i)', F: 'Fächer auf (a·m·i), betont' };
+    m: 'Golpe / Mano auf die Saiten (Snare)', M: 'Golpe / Mano auf die Saiten (betont)', k: 'Klopfer auf den Korpus (Tom)', K: 'Klopfer auf den Korpus (betont)', v: 'Daumen ab (P)', V: 'Daumen ab (P), betont', g: 'Daumen auf (P)', G: 'Daumen auf (P), betont',
+    w: 'Zwei Finger ab (i·m)', W: 'Zwei Finger ab (i·m), betont', r: 'Fächer ab (i·m·a)', R: 'Fächer ab (i·m·a), betont', f: 'Fächer auf (a·m·i)', F: 'Fächer auf (a·m·i), betont' };
   const STRUM_PICK_ROWS = [
-    { key: 'X', f: '🖐', label: 'Golpe / Slap (🖐)' }, { key: '1', f: 'a', label: 'e-Saite (a)' }, { key: '2', f: 'm', label: 'H-Saite (m)' }, { key: '3', f: 'i', label: 'G-Saite (i)' },
+    { key: 'X', f: '🖐', label: 'Golpe auf die Saiten (🖐)' },
+    { key: 'K', f: '👊', label: 'Korpus / Tom (👊)' }, { key: '1', f: 'a', label: 'e-Saite (a)' }, { key: '2', f: 'm', label: 'H-Saite (m)' }, { key: '3', f: 'i', label: 'G-Saite (i)' },
     { key: 'B2', f: 'p', label: 'Wechselbass (p)' }, { key: 'B', f: 'p', label: 'Bass (p)' }
   ];
   let strumEdit = null;   // { draft, editingId }
@@ -11830,7 +12032,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
         <input type="text" inputmode="numeric" autocomplete="off" id="strumEdBpm" min="30" max="180" value="${d.bpm}" style="width:64px; ${sel}"> <span style="font-size:0.85rem;">BPM</span>
       </div>
       <div class="strum-grid-wrap" id="strumEditGrid">${strumEditGridHtml()}</div>
-      <div class="jam-hint">${d.kind === 'strum' ? 'Kästchen antippen wechselt: · → ↓ → <b>↓</b> betont → ↑ → <b>↑</b> betont → ✕ gedämpft → B¹ Bass → B² Wechselbass → ·' : 'Antippen setzt oder entfernt einen Punkt. Punkte übereinander werden gleichzeitig gezupft. Unten siehst du die Vorschau in Noten und Tabulatur.'}</div>
+      <div class="jam-hint">${d.kind === 'strum' ? 'Kästchen antippen wechselt: · → ↑ Abschlag → <b>↑</b> betont → ↓ Aufschlag → <b>↓</b> betont → ✕ gedämpft → B¹ Bass → B² Wechselbass → 🖐 Mano → 👊 Korpus → — = ≡ Fingerzahl; Richtung steht im Pfeil → ·' : 'Antippen setzt oder entfernt einen Punkt. Punkte übereinander werden gleichzeitig gezupft. Unten siehst du die Vorschau in Noten und Tabulatur.'}</div>
       <div class="row" style="flex-wrap:wrap; gap:8px; margin-top:10px;">
         <button type="button" class="btn" id="strumEdSave">💾 Speichern</button>
         <button type="button" class="btn btn-secondary" id="strumEdClear">Leeren</button>
@@ -11847,10 +12049,10 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     let h = `<div class="strum-grid" style="grid-template-columns: ${lw}px repeat(${n}, minmax(34px, 1fr));"><div class="strum-cell lbl"></div>`;
     labels.forEach((l, i) => { h += `<div class="strum-cell cnt ${strumIsBeat(d, i) ? 'beat' : ''}">${l}</div>`; });
     if (d.kind === 'strum') {
-      h += `<div class="strum-cell lbl">✋</div>`;
+      h += `<div class="strum-cell lbl"></div>`;
       steps.forEach((t, i) => {
-        const sym = { D: '↓', d: '↓', U: '↑', u: '↑', x: '✕', b: 'B¹', B: 'B²', '-': '·', m: '🖐', M: '🖐', v: '↓', V: '↓', g: '↑', G: '↑', r: '≡', R: '≡', f: '≈', F: '≈' }[t] || '·';
-        const cls = (t === 'D' || t === 'U' || t === 'M' || t === 'V' || t === 'G' || t === 'R' || t === 'F') ? 'acc' : (t === '-' ? 'rest' : (t === 'b' || t === 'B' ? 'small' : ''));
+        const sym = { D: '—', d: '—', U: '—', u: '—', x: '✕', b: 'B¹', B: 'B²', '-': '·', m: '🖐', M: '🖐', k: '👊', K: '👊', v: '—', V: '—', g: '—', G: '—', w: '=', W: '=', r: '≡', R: '≡', f: '≡', F: '≡' }[t] || '·';
+        const cls = (t === 'D' || t === 'U' || t === 'M' || t === 'V' || t === 'G' || t === 'R' || t === 'F' || t === 'K') ? 'acc' : (t === '-' ? 'rest' : (t === 'b' || t === 'B' ? 'small' : ''));
         const ttl = FLAM_TOK[t] ? ' – ' + FLAM_TOK[t][1] : '';
         h += `<button type="button" class="strum-cell ${cls} ${bs(i)}" data-ecell="${i}" data-sstep="${i}" title="${(FLAM_ED_TOK[t] || '') + ttl}" style="cursor:pointer;">${sym}</button>`;
       });
@@ -12178,7 +12380,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.07);
   }
   // Schlagzeug-Begleitung (Klänge aus dem Beat-Modul)
-  const STRUM_DRUM_STYLES = [['off', 'Aus'], ['default', 'Einfach (passend zur Taktart)'], ['rock', 'Rock'], ['pop', 'Pop'], ['funk', 'Funk'], ['soul', 'Soul'], ['bossa', 'Bossa Nova'], ['reggae', 'Reggae'], ['jazz', 'Jazz'], ['disco', 'Disco']];
+  const STRUM_DRUM_STYLES = [['off', 'Aus'], ['default', 'Einfach (passend zur Taktart)'], ['rock', 'Rock'], ['pop', 'Pop'], ['funk', 'Funk'], ['soul', 'Soul'], ['bossa', 'Bossa Nova'], ['reggae', 'Reggae'], ['rumba', 'Rumba (Flamenco-Cajón)'], ['jazz', 'Jazz'], ['disco', 'Disco']];
   let strumDrumCache = { key: '', pat: null, n: 0 };
   function strumDrumPat(p) {
     const d = (strumState && strumState.drum) || 'off';
@@ -12206,7 +12408,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   function strumPlayStep(ctx, p, chord, stepIdx, t, g = 1) {
     const tok = strumSteps(p)[stepIdx];
     // Flamenco-Anschläge (Mano, Fächer, Daumen) – auch in eigenen Mustern verwendbar
-    if (tok && tok.length === 1 && 'mMvVgGrRfF'.includes(tok)) {
+    if (tok && tok.length === 1 && 'mMkKwWvVgGrRfF'.includes(tok)) {
       try { flamPlayTok(ctx, tok, strumFingering(chord), t, stepIdx === 0, g); } catch (e) {}
       return;
     }
@@ -12227,9 +12429,12 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
       const gap = jamLowPerf() ? 0.016 : 0.011;
       strs.forEach((si, k) => { strumDamp(ctx, t + k * gap, si); strumPluck(ctx, pitch(si), t + k * gap, vel * (down ? 1 : 0.85), si, 1.5); });
     } else {
-      if (tok && String(tok).includes(':X')) {   // Golpe / Slap bei gezupften Mustern
+      if (tok && String(tok).includes(':X')) {   // Golpe auf die Saiten bei gezupften Mustern
         strumDamp(ctx, t);
         try { jamPlaySnare(t, (first ? 0.72 : 0.62) * g, 0.5, ctx, 0.12); } catch (e) {}
+      }
+      if (tok && String(tok).includes(':K')) {   // Klopfer auf den Korpus – dumpfer Tom-Klang
+        try { flamPlayTom(t, (first ? 0.8 : 0.7) * g, ctx); } catch (e) {}
       }
       strumResolvePickToken(tok, frets).forEach(h => {
         const si = h.si;
@@ -12307,7 +12512,12 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     document.querySelectorAll('#strumRoot .now').forEach(el => el.classList.remove('now'));
     if (step < 0) { strumShownBar = -1; return; }
     if (bar !== strumShownBar) { strumShownBar = bar; renderStrumNow(bar); }
-    const els = document.querySelectorAll(`#strumRoot [data-sstep="${step}"]`);
+    let els = [...document.querySelectorAll(`#strumRoot [data-sstep="${step}"]`)];
+    // Ein Kaestchen, das mehrere Slots haelt, leuchtet so lange der Klang dauert.
+    const holdEl = step >= 0 ? [...document.querySelectorAll('#strumRoot .strum-cell[data-srange]')]
+      .find(e2 => { const [h0, h1] = e2.dataset.srange.split('-').map(Number); return step > h0 && step <= h1; }) : null;
+    if (holdEl) els.push(holdEl);
+    els = els.filter((el, k, arr) => arr.indexOf(el) === k);
     els.forEach(el => el.classList.add('now'));
     // Sicherheitsnetz: falls etwas übersteht, mitscrollen, damit der aktuelle Schritt sichtbar bleibt
     try {
@@ -12434,7 +12644,8 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
           g += `<rect x="${cx - 7}" y="${ty - 7}" width="14" height="14" class="sn-bg"/><text x="${cx}" y="${ty + 5}" class="sn-fret">${h.fret}</text>`;
         });
         nt.top = Math.min(...heads.map(h => h.y)); nt.bottom = Math.max(...heads.map(h => h.y));
-        const fing = ev[nt.i].map(h => h.f).sort((u, v) => 'pima'.indexOf(u) - 'pima'.indexOf(v)).join(' ') + (String(steps[nt.i]).includes(':X') ? ' 🖐' : '');
+        const kn = String(steps[nt.i]).includes(':K') ? ' 👊' : String(steps[nt.i]).includes(':X') ? ' 🖐' : '';
+        const fing = ev[nt.i].map(h => h.f).sort((u, v) => 'pima'.indexOf(u) - 'pima'.indexOf(v)).join(' ') + kn;
         g += `<text x="${cx}" y="${fingY}" class="sn-fing">${fing}</text>`;
       });
       // Hälse, Balken, Fähnchen
@@ -12465,7 +12676,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     // Zählzeiten
     labels.forEach((l, i) => { g += `<text x="${x(i)}" y="${cntY}" class="sn-cnt ${strumIsBeat(p, i) ? 'b' : ''}">${l}</text>`; });
     // Golpe/Slap: Schritt ohne Saiten-Ton bekommt ein Hand-Zeichen in der Finger-Zeile
-    steps.forEach((tk, i) => { if (String(tk).includes(':X') && !ev[i].length) g += `<text x="${x(i) - 3}" y="${fingY}" class="sn-fing">🖐</text>`; });
+    steps.forEach((tk, i) => { const gp = String(tk).includes(':K') ? '👊' : String(tk).includes(':X') ? '🖐' : ''; if (gp && !ev[i].length) g += `<text x="${x(i) - 3}" y="${fingY}" class="sn-fing">${gp}</text>`; });
     g += `<text x="12" y="${fingY}" class="sn-lbl">Finger</text>`;
     return `<svg id="strumGrid" class="strum-notation" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Zupfmuster in Noten und Tabulatur">${g}</svg>`;
   }
@@ -12529,14 +12740,58 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
         else if (bass) g += `<ellipse cx="${cx}" cy="${hy}" rx="6" ry="4.3" transform="rotate(-20 ${cx} ${hy})" class="sn-fill"/>`;
         else g += `<path d="M${cx - 7} ${hy + 3} L${cx - 1} ${hy - 4} L${cx + 7} ${hy - 4} L${cx + 1} ${hy + 3} Z" class="sn-fill"/>`;
         if (beamable.length < 2 && nt.len >= 1 && nt.len < 4) g += `<path d="M${sx} ${beamY + 2} q9 3 7 13 q-1 -7 -7 -8" class="sn-fill"/>`;
-        if (nt.t === 'D' || nt.t === 'd' || bass) g += `<path class="sn-dn sn-stroke" d="M${cx - 5} 22 L${cx - 5} 11 L${cx + 5} 11 L${cx + 5} 22"/>`;
-        if (nt.t === 'U' || nt.t === 'u') g += `<path class="sn-up sn-stroke" d="M${cx - 5} 11 L${cx} 22 L${cx + 5} 11"/>`;
-        if (nt.t === 'D' || nt.t === 'U') g += `<text x="${cx}" y="8" class="sn-acc" text-anchor="middle" style="font-size:12px;">&gt;</text>`;
+        // Richtung hat auch der Daumen- und der Fächer-Schlag – also bekommt ihn auch jede Note.
+        const dn = nt.t === 'D' || nt.t === 'd' || nt.t === 'v' || nt.t === 'V' || nt.t === 'w' || nt.t === 'W' || nt.t === 'r' || nt.t === 'R' || bass;
+        const up = nt.t === 'U' || nt.t === 'u' || nt.t === 'g' || nt.t === 'G' || nt.t === 'f' || nt.t === 'F';
+        const hand = nt.t === 'm' || nt.t === 'M' || nt.t === 'k' || nt.t === 'K';
+        if (dn) g += `<path class="sn-dn sn-stroke" d="M${cx - 5} 22 L${cx - 5} 11 L${cx + 5} 11 L${cx + 5} 22"/>`;
+        if (up) g += `<path class="sn-up sn-stroke" d="M${cx - 5} 11 L${cx} 22 L${cx + 5} 11"/>`;
+        // Flachhand und Faust: keine Richtung im Programm, deshalb steht hier das Handzeichen selbst.
+        if (hand) g += `<text x="${cx}" y="21" class="sn-hand" text-anchor="middle">${nt.t === 'k' || nt.t === 'K' ? '👊' : '🖐'}</text>`;
+        if (nt.t === 'D' || nt.t === 'U' || nt.t === 'M' || nt.t === 'V' || nt.t === 'G' || nt.t === 'W' || nt.t === 'R' || nt.t === 'F' || nt.t === 'K') g += `<text x="${cx}" y="8" class="sn-acc" text-anchor="middle" style="font-size:12px;">&gt;</text>`;
       });
     });
-    for (let i = a; i < b; i++) if (labels[i]) g += `<text x="${x(i)}" y="92" class="sn-fing" text-anchor="middle">${labels[i]}</text>`;
+    // Unter den Noten stehen die Finger. Die Zählzeiten haben jetzt ihre eigene feste Zeile direkt
+    // über der Anschlag-Leiste – zweimal dieselben Zahlen, an zwei Stellen, wäre nur Lärm.
+    for (let i = a; i < b; i++) { const fl = strumFingLabel(p, steps[i]); if (fl) g += `<text x="${x(i)}" y="92" class="sn-fing" text-anchor="middle">${fl}</text>`; }
     return `<svg class="strum-notation" viewBox="0 0 ${W} ${H}" style="width:100%; max-width:${W}px; height:auto; display:block;" role="img" aria-label="Rhythmus-Notation des Anschlagmusters">${g}</svg>`;
   }
+  // Kleine Zeile unter dem Anschlag-Kaestchen – dieselben Kuerzel wie im Flamenco-Modul (FLAM_TOK).
+  // p i m a stehen nur da, wo der Finger wirklich gemeint ist: bei Daumen, Faechern und Haenden immer,
+  // bei „d / u“ nur in Flamenco-Mustern (sonst hei遲 d einfach „Abschlag“, ganz gleich mit welchem Finger).
+  function strumFingLabel(p, t) {
+    const L = { v: 'p', V: 'p', g: 'p', G: 'p', w: 'i·m', W: 'i·m', r: 'i·m·a', R: 'i·m·a', f: 'a·m·i', F: 'a·m·i',
+                m: 'mano', M: 'mano', k: 'korpus', K: 'korpus' };
+    if (L[t]) return L[t];
+    if (p && p.flam && (t === 'd' || t === 'D' || t === 'u' || t === 'U')) return 'i';
+    return '';
+  }
+  // Wie lang ein Anschlag klingt – dieselbe Zerlegung wie in renderStrumNotation(), damit Notensystem
+  // und Leiste nie auseinanderlaufen: ein Klang reicht bis zum naechsten Anschlag, was dazwischen liegt
+  // ist kein neue Pause, sondern Klang. Eine Zahl ohne Anschlag (z.B. das „–“ vor dem „du“) zaehlt mit.
+  function strumHoldSpans(p, a, b) {
+    const steps = strumSteps(p), out = [];
+    const starts = []; for (let i = a; i < b; i++) if (strumIsBeat(p, i) || i === a) starts.push(i);
+    starts.forEach((ga, k) => {
+      const gb = k + 1 < starts.length ? starts[k + 1] : b;
+      const hits = []; for (let i = ga; i < gb; i++) if (steps[i] !== '-') hits.push(i);
+      if (!hits.length) return;                      // nur Pausen: zwei leere Stellen, kein Kaestchen
+      // Fuehrt die Zahl mit einer Pause ein (das „– du“ im Pop-Muster), haelt der Ton nicht laenger
+      // als ein Achtel – die Pause davor gehoert nicht zum Klang. Sonst klingt er bis zum naechsten
+      // Anschlag, fuellt also auch die Pausen dazwischen. Ueber die Zahl hinaus wird nicht gezeichnet.
+      const base = hits[0] > ga ? hits[0] : (() => { let e = ga; while (e < gb && steps[e] !== '-') e++; return e; })();
+      hits.forEach((hi, k2) => {
+        const stop = k2 + 1 < hits.length ? hits[k2 + 1] : gb;
+        // vor der ersten Note einer Zahl darf der Klang nicht zurueckreichen: „- U“ haelt ein Achtel
+        const from = k2 === 0 && hits[0] > ga ? hits[0] : hi;
+        const raw = stop - from;
+        const w = Math.max(1, Math.min(stop - hi, gb - hi));
+        out.push({ i: hi, t: steps[hi], w, clamped: raw > w || (k2 === 0 && hits[0] > ga) });
+      });
+    });
+    return out;
+  }
+
   function renderStrumGrid(chord, nxt) {
     const p = strumPattern(), steps = strumSteps(p), labels = strumCountLabels(p);
     if (p.kind === 'pick') {
@@ -12559,19 +12814,35 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     ranges.forEach(([a, b], ri) => {
     const m = b - a;
     if (p.kind === 'strum') h += renderStrumNotation(chord, p, a, b);
-    h += `<div class="strum-grid" ${ri === 0 ? 'id="strumGrid"' : ''} style="grid-template-columns: ${lw}px repeat(${m}, minmax(${cellMin}px, 1fr));${compact ? ' min-width:0;' : ''}">`;
-    h += `<div class="strum-cell lbl"></div>`;
-    labels.slice(a, b).forEach((l, j) => { const i = a + j; h += `<div class="strum-cell cnt ${strumIsBeat(p, i) ? 'beat' : ''}">${l}</div>`; });
+    const gr = p.kind === 'strum';
+    h += `<div class="strum-grid ${gr ? 'two' : ''}" ${ri === 0 ? 'id="strumGrid"' : ''} style="grid-template-columns: ${lw}px repeat(${m}, minmax(${cellMin}px, 1fr));${compact ? ' min-width:0;' : ''}">`;
+    h += `<div class="strum-cell lbl"${gr ? ' style="grid-column:1;grid-row:1;"' : ''}></div>`;
+    labels.slice(a, b).forEach((l, j) => { const i = a + j; h += `<div class="strum-cell cnt ${strumIsBeat(p, i) ? 'beat' : ''}"${gr ? ` style="grid-column:${2 + j};grid-row:1;"` : ''}>${l}</div>`; });
     if (p.kind === 'strum') {
-      h += `<div class="strum-cell lbl">✋</div>`;
-      steps.slice(a, b).forEach((t, j) => { const i = a + j;
-        const sym = { D: '↓', d: '↓', U: '↑', u: '↑', x: '✕', b: 'B¹', B: 'B²', '-': '·', m: '🖐', M: '🖐', v: '↓', V: '↓', g: '↑', G: '↑', r: '≡', R: '≡', f: '≈', F: '≈' }[t] || '·';
-        const cls = (t === 'D' || t === 'U' || t === 'M' || t === 'V' || t === 'G' || t === 'R' || t === 'F') ? 'acc' : (t === '-' ? 'rest' : (t === 'b' || t === 'B' ? 'small' : ''));
+      const spans = strumHoldSpans(p, a, b);
+      const fingRow = spans.some(sp => strumFingLabel(p, sp.t));
+      h += `<div class="strum-cell lbl" style="grid-column:1;grid-row:2;"></div>`;
+      let col = 2;
+      for (let q = 0; q < spans.length; q++) {
+        const sp = spans[q], i = sp.i, t = sp.t, w = sp.w;
+        while (col < 2 + (i - a)) {                  // Slots ohne Anschlag: leere Stelle, kein Kaestchen
+          h += `<div class="strum-cell gapcell" data-sstep="${col - 2 + a}" title="Pause – Hand bewegt sich weiter, klingt nichts an" style="grid-column:${col};grid-row:2;"></div>`; col++;
+        }
+        const sym = { D: '—', d: '—', U: '—', u: '—', x: '✕', b: 'B¹', B: 'B²', '-': '·', m: '🖐', M: '🖐', k: '👊', K: '👊', v: '—', V: '—', g: '—', G: '—', w: '=', W: '=', r: '≡', R: '≡', f: '≡', F: '≡' }[t] || '·';
+        const cls = (t === 'D' || t === 'U' || t === 'M' || t === 'V' || t === 'G' || t === 'R' || t === 'F' || t === 'K') ? 'acc' : (t === '-' ? 'rest' : (t === 'b' || t === 'B' ? 'small' : ''));
         const title = { D: 'Abschlag (betont)', d: 'Abschlag', U: 'Aufschlag (betont)', u: 'Aufschlag', x: 'gedämpfter Schlag', b: 'Basston (Grundton)', B: 'Wechselbass', '-': 'Pause – Hand bewegt sich weiter',
           m: 'Golpe / Mano – Flachhand auf die Decke (Snare-Klang)', M: 'Golpe / Mano betont', v: 'Daumen ab (P)', V: 'Daumen ab (P), betont', g: 'Daumen auf (P)', G: 'Daumen auf (P), betont',
-          r: 'Rasgueado – Fächer ab (i · m ·a)', R: 'Rasgueado – Fächer ab, betont', f: 'Fächer auf (a · m · i)', F: 'Fächer auf (a · m · i), betont' }[t] || '';
-        h += `<div class="strum-cell ${t !== '-' ? 'stroke' : ''} ${cls} ${beatStart(i) && i !== a ? 'beatstart' : ''}" data-sstep="${i}" title="${title}">${sym}</div>`;
-      });
+          w: 'Zwei Finger ab (i · m)', W: 'Zwei Finger ab (i · m), betont', r: 'Rasgueado – Fächer ab (i · m · a)', R: 'Rasgueado – Fächer ab, betont', f: 'Fächer auf (a · m · i)', F: 'Fächer auf, betont' }[t] || '';
+        const unit = p.unit === 4 ? '16tel' : (p.unit === 3 ? 'Triolen-Achtel' : 'Achtel');
+        const halt = w > 1 ? ` – klingt ${w} ${unit} durch` : '';
+        const wide = w > 1 ? ` style="grid-column:${col} / span ${w};grid-row:2;"` : ` style="grid-column:${col};grid-row:2;"`;
+        const sub = fingRow ? (strumFingLabel(p, t) || '') : '';
+        h += `<div class="strum-cell ${t !== '-' ? 'stroke' : ''} ${cls} ${w > 1 ? 'hold' : ''} ${beatStart(i) && i !== a ? 'beatstart' : ''}${fingRow ? ' fing' : ''}" data-sstep="${i}"${w > 1 ? ` data-srange="${i}-${i + w - 1}"` : ''} title="${title}${halt}"${wide}>${sym}${fingRow ? `<span class="fing">${sub || '&nbsp;'}</span>` : ''}</div>`;
+        col += w;
+      }
+      while (col < 2 + (b - a)) {                    // Rest der Zeile: leer
+        h += `<div class="strum-cell gapcell" title="" style="grid-column:${col};grid-row:2;"></div>`; col++;
+      }
     } else {
       const frets = strumFingering(chord);
       const map = steps.slice(a, b).map(tok => { const m = {}; strumResolvePickToken(tok, frets).forEach(hh => { m[hh.si] = hh.f; }); return m; });
@@ -12838,7 +13109,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     h += `<div class="strum-kind">
       <button type="button" class="btn ${strumState.kind === 'strum' ? '' : 'btn-secondary'}" data-skind="strum">↕ Anschlagen</button>
       <button type="button" class="btn ${strumState.kind === 'pick' ? '' : 'btn-secondary'}" data-skind="pick">✋ Zupfen</button>
-      <button type="button" class="btn ${strumState.flam ? '' : 'btn-secondary'}" data-sflam="1" title="Nur die Flamenco-Muster zeigen">${strumState.flam ? '🔥 Flamenco: an' : '🔥 Flamenco'}</button>${strumState.flam ? '<span class="jam-hint" style="margin:0;">🖐 Mano/Golpe · ≡ Fächer ab (i·m·a) · ≈ Fächer auf · ↓↑ Daumen und Zeigefinger – im Muster-Editor tippst du die Zeichen durch</span>' : ''}</div>`;
+      <button type="button" class="btn ${strumState.flam ? '' : 'btn-secondary'}" data-sflam="1" title="Nur die Flamenco-Muster zeigen">${strumState.flam ? '🔥 Flamenco: an' : '🔥 Flamenco'}</button>${strumState.flam ? '<span class="jam-hint" style="margin:0;">🖐 Mano auf die Saiten · 👊 Klopfer auf den Korpus (Tom) · — ein Finger · = zwei Finger (i·m) · ≡ drei Finger (i·m·a) · ↑ Abschlag / ↓ Aufschlag an Daumen und Zeigefinger – im Muster-Editor tippst du die Zeichen durch</span>' : ''}</div>`;
     h += `<div class="row" style="flex-wrap:wrap; gap:12px; align-items:center;">
       <label style="font-weight:600;">Muster:</label>
       <select id="strumPatternSelect" style="${sel} max-width:100%;">
@@ -12866,7 +13137,8 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
       h += `<div class="jam-hint" style="font-size:0.88rem; color:var(--text-color);">${p.custom ? '✏️ Eigenes Muster' : (p.level === 4 ? '🎵 Stil' : stars(p.level))} · Taktart ${p.sig} · ${homeEsc(p.tip)}</div>`;
       h += `<div class="strum-grid-wrap" id="strumGridWrap">${p.kind === 'pick' ? strumGridAt(0) : renderStrumGrid(strumChordAt(strumChords() || [[0, 'dur']], 0))}</div>`;
     }
-    h += `<div class="jam-hint">${p.kind === 'strum' ? '🎼 Oben die Rhythmus-Notation wie im Lehrbuch: ⊓ = Abschlag, V = Aufschlag, &gt; = betont, Balken verbinden die kurzen Noten. Darunter die Pfeile: ↓ ab · ↑ auf · <b style="color:var(--accent-color);">fett</b> = betont · ✕ gedämpft · B¹ Basston · B² Wechselbass · · Pause (Hand pendelt weiter)' : 'Oben Noten (Violinschlüssel, Gitarre klingt eine Oktave tiefer), darunter Tabulatur: die Linien sind die Saiten (oben hohe e), die Zahlen die Bünde. Finger: p = Daumen · i = Zeigefinger · m = Mittelfinger · a = Ringfinger. Noten und Bünde passen sich dem Akkord an.'}</div>`;
+    h += `<div class="jam-hint">${p.kind === 'strum' ? '🎼 Oben die Rhythmus-Notation wie im Lehrbuch: ⊓ = Abschlag, V = Aufschlag, &gt; = betont, Balken verbinden die kurzen Noten. Was die einzelnen Zeichen in den Kästchen darunter heißen, steht direkt unter dem Muster bei „🔎 So liest du die Kästchen“ – dort steht auch der Finger unter dem Pfeil.' : 'Oben Noten (Violinschlüssel, Gitarre klingt eine Oktave tiefer), darunter Tabulatur: die Linien sind die Saiten (oben hohe e), die Zahlen die Bünde. Finger: p = Daumen · i = Zeigefinger · m = Mittelfinger · a = Ringfinger. Noten und Bünde passen sich dem Akkord an.'}</div>`;
+    h += flamSignLegend(p.kind === 'strum' ? 'strum' : '');
     h += `<div class="row" style="flex-wrap:wrap; gap:12px; align-items:center; margin-top:12px;">
       <button type="button" class="btn" id="strumPlayBtn">${strumPlaying ? '⏸ Stop' : '▶ Abspielen'}</button>
       <div class="toggle-group"><label style="font-weight:600;">Tempo:</label>
@@ -15807,7 +16079,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     ['Akkord', 'Mehrere Töne (mindestens drei), die gleichzeitig klingen. Auf der Gitarre greift man dafür mehrere Saiten auf einmal.', 8],
     ['Akkordfolge', 'Die Reihenfolge der Akkorde in einem Lied, zum Beispiel C – Am – F – G.', 13],
     ['Zwischenablage (📎)', 'Ein kurzfristiger Merkzettel der App für genau eine Akkordfolge: Mit 📎 kopierst du eine Folge (z. B. eine Kadenz aus der Tonart-Werkstatt), mit 📥 fügst du sie in einem anderen Modul wieder ein (Jam-Modul oder Akkordfolgen-Modul). Der Merkzettel bleibt nur erhalten, solange die App offen ist. Zum dauerhaften Behalten nutzt du 💾 (Sammlungen in der Werkstatt bzw. Speichern im Folgen-Modul).', null],
-    ['Anschlag (Strumming)', 'Mit der Hand oder einem Plektrum über mehrere Saiten streichen – abwärts (↓) oder aufwärts (↑).', 12],
+    ['Anschlag (Strumming)', 'Mit der Hand oder einem Plektrum über mehrere Saiten streichen – abschlagend oder aufschlagend.', 12],
     ['Arpeggio', 'Die Töne eines Akkords nacheinander statt gleichzeitig spielen, also „gebrochen“.', null],
     ['Barré', 'Ein Finger (meist der Zeigefinger) drückt mehrere Saiten im selben Bund gleichzeitig herunter. So lassen sich Griffe am Hals verschieben.', null],
     ['Basston / Wechselbass', 'Der tiefste Ton eines Akkords, oft der Grundton. Beim Wechselbass spielt man abwechselnd zwei verschiedene Basstöne.', null],
@@ -17164,7 +17436,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   }
 
   // =================== Update-Hinweis: neue Version auf GitHub? ===================
-  const APP_VERSION = '2026-11-27-4';
+  const APP_VERSION = '2026-11-29-1';
   let appUpdLastCheck = 0, appUpdDismissed = '';
   function appCheckUpdate(force) {
     if (!location.protocol.startsWith('http') || !window.fetch) return;
@@ -17387,5 +17659,5 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
   }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61326ddd9bf1e5e',t:'MTc5NTgwMzY3OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61326ddd9bf1e5e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a620b833793ad35a',t:'MTc5NTk0NTk0Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a620b833793ad35a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
