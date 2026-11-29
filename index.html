@@ -5931,32 +5931,65 @@
     const map = { dom7: '7', maj7: 'maj7', min7: '7', m7b5: 'ø7', dim7: '°7', maj6: '6', min6: '6', dom9: '9', min9: '9', maj9: 'maj9', sus2: 'sus2', sus4: 'sus4', dom7sus4: '7sus4', five: '5', add9: 'add9', madd9: 'add9', mmaj7: 'maj7', dom13: '13', min11: '11', dom11: '11' };
     return map[type] || '';
   }
-  // Tonart finden: Dur und Moll (natürlich + harmonisch für die Dominante)
-  function progFindKey(ds) {
-    const list = ds.filter(Boolean);
-    if (!list.length) return null;
-    let best = null;
+  // Rangliste der passenden Tonarten: berücksichtigt Akkordtöne, Start/Schluss und Tonika-Häufung.
+  // Moll darf zusätzlich den Leitton enthalten (z. B. G# in A-Moll); die Rangfolge ist eine
+  // Akkord-Schätzung, keine sichere Aussage über die gehörte Melodie oder den musikalischen Schwerpunkt.
+  function progRankKeys(ds) {
+    const list = (ds || []).filter(Boolean);
+    if (!list.length) return [];
+    const ranked = [];
     for (let k = 0; k < 12; k++) {
       ['dur', 'moll'].forEach(mode => {
         const sc = new Set((mode === 'dur' ? PROG_MAJ : PROG_MIN).map(x => (k + x) % 12));
-        if (mode === 'moll') sc.add((k + 11) % 12); // Leitton (E-Dur in A-Moll)
+        if (mode === 'moll') sc.add((k + 11) % 12);
         let score = 0;
         list.forEach(d => {
-          const pcs = (JAM_CHORD_INTERVALS[d.type] || []).map(x => (d.root + x) % 12);
+          const pcs = (JAM_CHORD_INTERVALS[d.type] || [0, 4, 7]).map(x => (d.root + x) % 12);
           const inside = pcs.filter(p => sc.has(p)).length;
           score += inside === pcs.length ? 1 : inside / pcs.length * 0.4;
         });
         const tonicQ = mode === 'dur' ? 'maj' : 'min';
         const first = list[0], last = list[list.length - 1];
-        if (first.root === k && progTriadQuality(first.type) === tonicQ) score += 0.7;
-        if (last.root === k && progTriadQuality(last.type) === tonicQ) score += 0.7;
-        if (list.some(d => d.root === k && progTriadQuality(d.type) === tonicQ)) score += 0.3;
+        // Der Anfang ist ein stärkerer Tonika-Hinweis als das Ende: viele Loops enden absichtlich auf V.
+        if (first.root === k && progTriadQuality(first.type) === tonicQ) score += 1.0;
+        if (last.root === k && progTriadQuality(last.type) === tonicQ) score += 0.25;
+        if (list.some(d => d.root === k && progTriadQuality(d.type) === tonicQ)) score += 0.2;
+        // Ein Dur-Akkord auf der Quinte am Ende ist eine plausible Dominante – auch in Moll.
+        if (last.root === (k + 7) % 12 && progTriadQuality(last.type) === 'maj') score += 0.35;
         if (mode === 'dur') score += 0.05;
-        if (!best || score > best.score) best = { root: k, mode, score };
+        ranked.push({ root: k, mode, score, fit: score });
       });
     }
-    best.fit = best.score;
-    return best;
+    return ranked.sort((a, b) => b.score - a.score);
+  }
+  function progFindKey(ds) { return progRankKeys(ds)[0] || null; }
+
+  function jamKeyAnalysis(jam) {
+    if (!jam || !Array.isArray(jam.bars) || !jam.bars.length) return null;
+    const chords = jam.bars.map(b => ({ root: Number.isInteger(+b.chordRoot) ? +b.chordRoot : 0,
+      type: JAM_CHORD_INTERVALS[b.chordType] ? b.chordType : 'dur' }));
+    const ranked = progRankKeys(chords);
+    if (!ranked.length) return null;
+    const best = ranked[0], tones = new Set((best.mode === 'dur' ? PROG_MAJ : PROG_MIN).map(x => (best.root + x) % 12));
+    if (best.mode === 'moll') tones.add((best.root + 11) % 12);
+    const outside = [];
+    chords.forEach((d, i) => {
+      const pcs = (JAM_CHORD_INTERVALS[d.type] || [0, 4, 7]).map(x => (d.root + x) % 12);
+      if (pcs.some(pc => !tones.has(pc))) {
+        const nm = jamChordShort({ chordRoot: d.root, chordType: d.type });
+        if (!outside.includes(nm)) outside.push(nm);
+      }
+    });
+    return { best, ranked: ranked.slice(0, 3), count: chords.length, outside };
+  }
+  function jamKeyScaleSuggestions(info) {
+    if (!info || !info.ranked) return [];
+    const out = [], seen = new Set();
+    info.ranked.forEach(k => {
+      const types = k.mode === 'moll' ? ['moll', 'mollPenta'] : ['dur', 'durPenta'];
+      types.forEach(type => { const key = k.root + ':' + type; if (!seen.has(key)) { seen.add(key); out.push({ root: k.root, type }); } });
+    });
+    return out;
   }
   function progRoman(d, key) {
     const scale = key.mode === 'dur' ? PROG_MAJ : PROG_MIN;
@@ -7141,6 +7174,9 @@
     const jam = state.jam;
     const bar = jam.bars[jam.activeBar];
     const chordOptions = getJamChordOptions();
+    const jamAutoInfo = jam.chordMode === 'free' ? jamKeyAnalysis(jam) : null;
+    const jamScaleKey = jamAutoInfo ? jamAutoInfo.best : { root: jam.diatonicRoot || 0, mode: jam.diatonicType === 'moll' ? 'moll' : 'dur' };
+    const jamScaleSugg = jamAutoInfo ? jamKeyScaleSuggestions(jamAutoInfo) : scaleKeySugg(jamScaleKey);
 
     let html = '';
 
@@ -7220,7 +7256,7 @@
     html += `</div>`;
     html += `<div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">🔁 Loop-Bereich: Takt ${jam.loopStart + 1}${jam.loopEnd > jam.loopStart ? `–${jam.loopEnd + 1}` : ''}</div>
     <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">💡 Takt-Knopf gedrückt halten, ziehen, loslassen = umsortieren · kurz antippen = Takt wechseln · die Diagramme darunter sind nur die Griff-Übersicht</div>`;
-    html += `<div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">` + `<div style="flex:1 1 320px; min-width:260px;">` + gripStripShellHtml('jam') + scaleFretHtml('jam') + `</div><div style="flex:0 1 260px; min-width:230px;">` + scalePanelHtml('jam', jam.diatonicRoot || 0, jam.diatonicType === 'moll' ? 'mollPenta' : 'durPenta', scaleKeySugg({ root: jam.diatonicRoot || 0, mode: jam.diatonicType === 'moll' ? 'moll' : 'dur' })) + `</div></div>`;
+    html += `<div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">` + `<div style="flex:1 1 320px; min-width:260px;">` + gripStripShellHtml('jam') + scaleFretHtml('jam') + `</div><div style="flex:0 1 260px; min-width:230px;">` + scalePanelHtml('jam', jamScaleKey.root, jamScaleKey.mode === 'moll' ? 'mollPenta' : 'durPenta', jamScaleSugg, jamAutoInfo) + `</div></div>`;
     html += `<div class="row" style="gap:16px; align-items:center; flex-wrap:wrap; margin-top:10px;">`;
     if (jam.chordMode === 'free') {
       html += `<div class="toggle-group"><label style="font-weight:600;">Akkord Takt ${jam.activeBar + 1}:</label>
@@ -12982,7 +13018,11 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   const SCALE_PANEL_KEY = 'guitartrainer_scalepanel';
   let chgSpOpen = false; // Wechsel-Trainer: Skala startet immer eingeklappt (erst Antippen öffnet sie)
   function scalePanelSaved() { try { return JSON.parse(localStorage.getItem(SCALE_PANEL_KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function scalePanelHtml(mod, defRoot, defType, sugg) {
+  function scalePanelAutoLabel(mod, on) {
+    if (mod === 'jam' && state.jam && state.jam.chordMode === 'free') return on ? '🎯 Auto: an – aus allen Takten berechnet' : '🎯 Auto: aus – Skala bleibt fest';
+    return on ? '🎯 Auto: an – folgt der Tonart' : '🎯 Auto: aus – hier tippen zum Folgen der Tonart';
+  }
+  function scalePanelHtml(mod, defRoot, defType, sugg, autoInfo = null) {
     const sv = scalePanelSaved()[mod] || {};
     const ctlOpen = sv.ctl ? ' open' : '';
     const auto = sv.auto !== false;
@@ -12992,9 +13032,12 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     const selStyle = 'background:var(--bg-color); color:var(--text-color); border:1px solid var(--card-border); border-radius:6px; font-size:0.85rem; padding:4px 6px;';
     return `<details class="scale-panel" id="sp_${mod}" style="margin-top:10px;"${panelOpen ? ' open' : ''}><summary class="sum-head">🎼 Skala dazu anzeigen</summary>
       <div style="margin-top:8px;">
+        ${autoInfo ? (() => { const keyName = k => jamRootName(k.root, k.mode) + (k.mode === 'dur' ? '-Dur' : '-Moll');
+          const alts = autoInfo.ranked.slice(1).map(keyName);
+          return `<div class="jam-hint" style="margin:2px 0 6px; font-size:.78rem;"><b>Tonart-Schätzung aus allen ${autoInfo.count} Takten:</b> beste Passung <strong>${homeEsc(keyName(autoInfo.best))}</strong>${alts.length ? `<br>Weitere plausible Deutungen: ${alts.map(homeEsc).join(' · ')}` : ''}${autoInfo.outside.length ? `<br>Akkorde mit Tönen außerhalb: ${autoInfo.outside.map(homeEsc).join(' · ')}` : ''}<br><span style="opacity:.78;">Akkord-Heuristik; Melodie und musikalischer Schwerpunkt können die Deutung ändern.</span></div>`; })() : ''}
         <div class="jam-improv-label">Passt zur Tonart – antippen zum Auswählen:</div>
         <div id="spSugg_${mod}" style="margin:2px 0 6px;">${(sugg || []).map(sg => `<button type="button" class="theory-chip sp-sugg" data-root="${sg.root}" data-type="${sg.type}">${homeEsc(scaleSuggLabel(sg.root, sg.type))}${sg.par ? ' (Paralleltonart)' : ''}</button>`).join(' ')}</div>
-        <div style="margin:0 0 8px;"><button type="button" class="theory-chip" id="spAuto_${mod}">${auto ? '🎯 Auto: an – folgt der Tonart' : '🎯 Auto: aus – hier tippen zum Folgen der Tonart'}</button></div>
+        <div style="margin:0 0 8px;"><button type="button" class="theory-chip" id="spAuto_${mod}">${scalePanelAutoLabel(mod, auto)}</button></div>
         <details id="spCtl_${mod}"${ctlOpen}><summary class="sum-head">🎛 Eigene Auswahl (Grundton & Tonleiter)</summary>
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px;">
           <label style="font-size:.85rem; font-weight:600;">Grundton: <select id="spRoot_${mod}" style="${selStyle}">${SCALE_VIEW_ROOTS.map((n, i) => `<option value="${i}" ${i === r ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -13105,9 +13148,9 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
       const r = box.querySelector('#spRoot_' + mod), t = box.querySelector('#spType_' + mod);
       let spAuto = (scalePanelSaved()[mod] || {}).auto !== false;
       const autoBtn = box.querySelector('#spAuto_' + mod);
-      const autoLbl = () => { if (autoBtn) autoBtn.textContent = spAuto ? '🎯 Auto: an – folgt der Tonart' : '🎯 Auto: aus – hier tippen zum Folgen der Tonart'; };
+      const autoLbl = () => { if (autoBtn) autoBtn.textContent = scalePanelAutoLabel(mod, spAuto); };
       const save = () => { const all = scalePanelSaved(); const prev = all[mod] || {}; all[mod] = { root: r ? +r.value : 0, type: t ? t.value : 'durPenta', open: det.open, ctl: !!ctlDet && ctlDet.open, pos: Number.isInteger(prev.pos) ? prev.pos : 0, fret: !!prev.fret, auto: spAuto }; try { localStorage.setItem(SCALE_PANEL_KEY, JSON.stringify(all)); } catch (e) {} };
-      if (autoBtn) autoBtn.onclick = () => { spAuto = !spAuto; save(); autoLbl(); if (spAuto) { showToast('🎯 Auto an – die Skala folgt jetzt der Tonart.'); try { updateModule(); } catch (e) {} } else showToast('🎯 Auto aus – deine Auswahl bleibt stehen.'); };
+      if (autoBtn) autoBtn.onclick = () => { spAuto = !spAuto; save(); autoLbl(); if (spAuto) { showToast(mod === 'jam' && state.jam && state.jam.chordMode === 'free' ? '🎯 Auto an – die Skala wird aus allen Takten berechnet.' : '🎯 Auto an – die Skala folgt jetzt der Tonart.'); try { updateModule(); } catch (e) {} } else showToast('🎯 Auto aus – deine Auswahl bleibt stehen.'); };
       const fretDet = box.querySelector('#spFret_' + mod);
       if (fretDet) fretDet.ontoggle = () => { save(); if (fretDet.open) scalePanelFret(mod); };
       if (ctlDet) ctlDet.ontoggle = () => save();
@@ -13218,7 +13261,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     ${(() => { const cs = strumChords(); if (!cs || cs.length < 2) return ''; const rg = strumLoopRange(cs); return `<div class="row" style="flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center;"><span style="font-size:.85rem; font-weight:600;">🔁 Akkorde loopen:</span>${cs.map((c, i) => { const inR = rg && i >= rg.from && i <= rg.to; return `<button type="button" class="strum-chip" data-sloop="${i}" style="${inR ? (i === rg.from ? 'background:var(--accent-color); color:#fff; font-weight:800;' : 'background:rgba(56,189,248,.28); font-weight:700;') : ''}">${rg && i === rg.from ? '🔁 ' : ''}${homeEsc(strumChordName(c))}</button>`; }).join('')}${rg ? `<button type="button" class="strum-chip" id="strumLoopAdd" ${rg.to >= cs.length - 1 ? 'disabled' : ''}>＋ Akkord dazu</button><button type="button" class="strum-chip" id="strumLoopSub" ${rg.len <= 1 ? 'disabled' : ''}>－ weniger</button><button type="button" class="strum-chip" id="strumLoopPrev" title="Loop-Gruppe zurück">◀</button><button type="button" class="strum-chip" id="strumLoopNext" title="Loop-Gruppe weiter">▶</button><button type="button" class="strum-chip" id="strumLoopOff">✕ Loop aus</button><span style="font-size:.8rem; color:var(--text-muted);">${rg.len > 1 ? 'Es loopen ' + rg.len + ' Akkorde gemeinsam – mit „＋ Akkord dazu“ wächst die Gruppe' : '„＋ Akkord dazu“ nimmt den nächsten mit in die Schleife'}</span>` : '<span style="font-size:.8rem; color:var(--text-muted);">Akkord antippen = ab dort loopen, mit „＋“ weitere dazunehmen</span>'}</div>`; })()}
     ${(() => { if (!progState) progState = progLoad(); const dr = progState.draft, hasDraft = dr.chords.some(c => progDetect(c)), jb = impBeatOptionsHtml(); if (!hasDraft && !progState.saved.length && !jb) return ''; return `<div class="row" style="margin-top:8px;"><select id="strumImport" style="${sel} max-width:100%;"><option value="">📥 Aus meinen Akkordfolgen${jb ? ' oder Beats' : ''} …</option>${hasDraft ? `<option value="draft">✏️ Aktuelle Folge${(dr.name || '').trim() ? ': ' + homeEsc(dr.name.trim()) : ''}</option>` : ''}${progState.saved.length ? progSavedOptsHtml(progState.saved, -1) : ''}${jb}</select></div>`; })()}
     <div class="row" style="flex-wrap:wrap; gap:6px; margin-top:8px;">${STRUM_CHORD_SUGGESTIONS.map(c => `<button type="button" class="strum-chip" data-schords="${c}">${c}</button>`).join('')}</div>`;
-    h += `<div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">` + `<div style="flex:1 1 320px; min-width:260px;">` + gripStripShellHtml('strum') + scaleFretHtml('strum') + `</div><div style="flex:0 1 250px; min-width:225px;">` + scalePanelHtml('strum', (() => { const c = (strumChords() || [])[0]; return c ? c[0] : 0; })(), (() => { const c = (strumChords() || [])[0]; return c && /moll/.test(c[1]) ? 'mollPenta' : 'durPenta'; })(), (() => { const cs = (strumChords() || []).map(c => ({ root: c[0], type: c[1] })); const kd = cs.length ? progFindKey(cs) : null; if (kd) return scaleKeySugg(kd); return cs.length ? scaleChordSugg(cs[0].root, cs[0].type) : []; })()) + `</div></div>`;
+    h += `<div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">` + `<div style="flex:1 1 320px; min-width:260px;">` + gripStripShellHtml('strum') + scaleFretHtml('strum') + `</div><div style="flex:0 1 250px; min-width:225px;">` + (() => { const cs = (strumChords() || []).map(c => ({ root: c[0], type: c[1] })); const kd = cs.length ? progFindKey(cs) : null; const c = cs[0]; const root = kd ? kd.root : (c ? c.root : 0); const type = kd ? (kd.mode === 'moll' ? 'mollPenta' : 'durPenta') : (c && /moll/.test(c.type) ? 'mollPenta' : 'durPenta'); const sugg = kd ? scaleKeySugg(kd) : (c ? scaleChordSugg(c.root, c.type) : []); return scalePanelHtml('strum', root, type, sugg); })() + `</div></div>`;
     h += `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">💡 Diagramm gedrückt halten, ziehen, loslassen = Akkord umsortieren</div>`;
     h += `<div class="strum-now" id="strumNow"></div>`;
     h += `<div class="row" style="flex-wrap:wrap; gap:10px; margin-top:14px;">
@@ -16728,7 +16771,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
       <div class="chg-chords ${n > 6 ? 'many' : ''}">${chgState.chords.map((c, i) => `<button type="button" class="strum-chip chg-grip" data-chgdrag="${i}" title="Gedrückt halten und ziehen zum Umsortieren" aria-label="Akkord ${i + 1} verschieben">⠿</button><input type="text" data-chgi="${i}" value="${homeEsc(c)}" aria-label="Akkord ${i + 1}">${n > 2 ? `<button type="button" class="strum-chip" data-chgdel="${i}" title="Akkord entfernen">✕</button>` : ''}${i < n - 1 ? '<span>→</span>' : ''}`).join('')}
         ${n < 16 ? `<button type="button" class="strum-chip" id="chgAdd">＋ Akkord</button>` : ''}</div>
       <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">💡 ⠿ gedrückt halten, ziehen, loslassen = Akkord umsortieren</div>
-      ${scaleFretHtml('chg')}${(() => { const P = chgParsed(); const c = P && P[0]; const kd = P ? progFindKey(P.map(x => ({ root: x[0], type: x[1] }))) : null; const sugg = kd ? scaleKeySugg(kd) : (c ? scaleChordSugg(c[0], c[1]).concat(P && P[1] ? scaleChordSugg(P[1][0], P[1][1]) : []).filter((v, i, a) => a.findIndex(x => x.root === v.root && x.type === v.type) === i).slice(0, 6) : []); return scalePanelHtml('chg', c ? c[0] : 0, c && /moll/.test(c[1]) ? 'mollPenta' : 'durPenta', sugg); })()}
+      ${scaleFretHtml('chg')}${(() => { const P = chgParsed(); const c = P && P[0]; const kd = P ? progFindKey(P.map(x => ({ root: x[0], type: x[1] }))) : null; const root = kd ? kd.root : (c ? c[0] : 0); const type = kd ? (kd.mode === 'moll' ? 'mollPenta' : 'durPenta') : (c && /moll/.test(c[1]) ? 'mollPenta' : 'durPenta'); const sugg = kd ? scaleKeySugg(kd) : (c ? scaleChordSugg(c[0], c[1]).concat(P && P[1] ? scaleChordSugg(P[1][0], P[1][1]) : []).filter((v, i, a) => a.findIndex(x => x.root === v.root && x.type === v.type) === i).slice(0, 6) : []); return scalePanelHtml('chg', root, type, sugg); })()}
       <div class="chg-strip" id="chgStrip">${chgState.chords.map((c, i) => `<button type="button" class="strum-chip" data-chgjump="${i}">${homeEsc(c)}</button>`).join('')}</div>
       <div class="row" style="flex-wrap:wrap; gap:12px; align-items:center;">
         <label style="font-weight:600;">Schläge pro Akkord:</label>
@@ -17490,7 +17533,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   }
 
   // =================== Update-Hinweis: neue Version auf GitHub? ===================
-  const APP_VERSION = '2026-09-29-3';
+  const APP_VERSION = '2026-09-29-4';
   let appUpdLastCheck = 0, appUpdDismissed = '';
   function appCheckUpdate(force) {
     if (!location.protocol.startsWith('http') || !window.fetch) return;
@@ -17713,5 +17756,5 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
   }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a621c61f9d05dc9e',t:'MTc5NTk1NzAwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a621c61f9d05dc9e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a622fd952820d348',t:'MTc5NTk2OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a622fd952820d348',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
