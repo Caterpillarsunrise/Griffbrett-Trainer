@@ -7753,6 +7753,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
     const kitSel = document.getElementById('jamKitSelect');
     if (kitSel) kitSel.addEventListener('change', (e) => {
+      stopJamPlayback(); // Einen laufenden Cajón-Loop beenden, damit die neue Kit-Wahl beim nächsten Start sicher greift.
       jam.kit = jamValidKit(e.target.value);
       updateJamKitLive();
       scheduleJamAutosave();
@@ -7760,6 +7761,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
     const kitTop = document.getElementById('jamKitSelectTop');
     if (kitTop) kitTop.addEventListener('change', (e) => {
+      stopJamPlayback();
       jam.kit = jamValidKit(e.target.value);
       updateJamKitLive();
       scheduleJamAutosave();
@@ -7843,6 +7845,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
 
     document.getElementById('jamStyleSelect').addEventListener('change', (e) => {
+      stopJamPlayback(); // Keine bereits vorausgeplanten Rumba-Schläge weiterlaufen lassen.
       jam.rhythmStyle = e.target.value;
       jam.bars.forEach(bar => { bar.pattern = getPatternForStyle(jam.rhythmStyle, jam.timeSig); });
       renderJamModule();
@@ -14101,7 +14104,8 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     weekKeys.forEach(wk => {
       const [y, m, d] = wk.split('-').map(Number);
       const monday = new Date(y, m - 1, d);
-      data[wk].forEach(row => {
+      // Blöcke sind nur Container: ihre Kinder zählen als Übungen, der Blockname selbst nicht.
+      plannerFlatRows(data[wk]).forEach(row => {
         const raw = String(row.name || '').trim();
         const base = plannerNormName(raw);
         if (!base) return;
@@ -14152,7 +14156,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     if (!allDays.has(plannerDateKey(cur))) cur.setDate(cur.getDate() - 1); // heute noch nicht geübt: Serie ab gestern zählen
     while (allDays.has(plannerDateKey(cur))) { streak++; cur.setDate(cur.getDate() - 1); }
     const currentWeek = getWeekKey(getMonday(new Date()));
-    const inCurrentPlan = new Set((data[currentWeek] || []).map(r => plannerResolve(plannerNormName(r.name))).filter(Boolean));
+    const inCurrentPlan = new Set(plannerFlatRows(data[currentWeek] || []).map(r => plannerResolve(plannerNormName(r.name))).filter(Boolean));
     // Standard-Vorschläge der App ausblenden, solange sie nie abgehakt wurden
     const defaults = ['pentatonik position 1', 'wechselschlag übung 100 bpm'];
     const shown = list.filter(r => !(r.total === 0 && defaults.includes(r.key)));
@@ -14218,7 +14222,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     const maxTotal = Math.max(1, ...list.map(r => r.total));
     list.forEach(r => {
       const open = plannerState.statsOpen === r.key;
-      const lastTxt = r.last ? `${plannerFmt(r.last)}${r.daysSince > 7 ? ' ⚠️' : ''}` : '–';
+      const lastTxt = r.last ? plannerFmt(r.last) : '–';
       html += `<tr class="pst-row" data-key="${esc(r.key)}">
         <td class="pst-name">${open ? '▾' : '▸'} ${esc(r.name)}${r.names.length > 1 ? ` <span style="font-weight:400; font-size:0.72rem; color:var(--text-muted);">(+${r.names.length - 1} Schreibw.)</span>` : ''}</td>
         <td>${plannerFmt(r.first)}</td><td>${lastTxt}</td>
@@ -17533,7 +17537,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   }
 
   // =================== Update-Hinweis: neue Version auf GitHub? ===================
-  const APP_VERSION = '2026-09-29-4';
+  const APP_VERSION = '2026-09-29-5';
   let appUpdLastCheck = 0, appUpdDismissed = '';
   function appCheckUpdate(force) {
     if (!location.protocol.startsWith('http') || !window.fetch) return;
@@ -17756,5 +17760,5 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
   }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a622fd952820d348',t:'MTc5NTk2OTc1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a622fd952820d348',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63461ad4b49e85a',t:'MTc5NjE1MjExNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63461ad4b49e85a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
