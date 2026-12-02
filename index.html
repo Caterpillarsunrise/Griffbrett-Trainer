@@ -3475,6 +3475,8 @@
   const JAM_DEFAULT_VOLUMES = { kick: 0.9, snare: 0.7, hihat: 0.5, crash: 0.7, bongoHi: 0.7, bongoLo: 0.7, bass: 0.8, arp: 0.6, pad: 0.6, gtr: 0.7 };
   const JAM_STORAGE_KEY = 'guitartrainer_jam_patterns';
   const JAM_AUTOSAVE_KEY = 'guitartrainer_jam_autosave';
+  const JAM_USER_PREFS_KEY = 'guitartrainer_jam_user_prefs';
+  let jamFlamHandoffActive = false, jamFlamHandoffSnapshot = null;
 
   function makeDefaultJamBar() {
     return {
@@ -3485,9 +3487,51 @@
     };
   }
 
+  function jamLoadUserPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(JAM_USER_PREFS_KEY) || 'null');
+      if (p && JAM_KITS.some(x => x[0] === p.kit) && JAM_STYLE_LABELS[p.rhythmStyle]) return p;
+    } catch (e) {}
+    return null;
+  }
+  function jamSaveUserPrefs(prefs) {
+    try { localStorage.setItem(JAM_USER_PREFS_KEY, JSON.stringify({ kit: jamValidKit(prefs.kit), rhythmStyle: JAM_STYLE_LABELS[prefs.rhythmStyle] ? prefs.rhythmStyle : 'default' })); } catch (e) {}
+  }
+  function jamRememberUserPref(field, value) {
+    const p = jamLoadUserPrefs() || { kit: state.jam?.kit || 'standard', rhythmStyle: state.jam?.rhythmStyle || 'default' };
+    if (field === 'kit') p.kit = jamValidKit(value);
+    if (field === 'rhythmStyle' && JAM_STYLE_LABELS[value]) p.rhythmStyle = value;
+    jamSaveUserPrefs(p);
+  }
+  function jamApplyUserPrefs(rebuildPattern = true) {
+    const p = jamLoadUserPrefs(); if (!p || !state.jam) return false;
+    const styleChanged = state.jam.rhythmStyle !== p.rhythmStyle;
+    state.jam.kit = p.kit; state.jam.rhythmStyle = p.rhythmStyle;
+    if (rebuildPattern && styleChanged) state.jam.bars.forEach(bar => { bar.pattern = getPatternForStyle(p.rhythmStyle, state.jam.timeSig); });
+    updateJamKitLive();
+    return true;
+  }
+  function jamEnsureUserPrefs() {
+    if (!jamLoadUserPrefs() && state.jam) jamSaveUserPrefs({ kit: state.jam.kit || 'standard', rhythmStyle: state.jam.rhythmStyle || 'default' });
+  }
+  function jamRestoreAfterFlamHandoff() {
+    if (!jamFlamHandoffActive) return;
+    const snapshot = jamFlamHandoffSnapshot;
+    const prefs = jamLoadUserPrefs();
+    if (snapshot) applyJamImportData(snapshot);
+    if (prefs && state.jam) {
+      const styleChanged = state.jam.rhythmStyle !== prefs.rhythmStyle;
+      state.jam.kit = prefs.kit; state.jam.rhythmStyle = prefs.rhythmStyle;
+      if (styleChanged) state.jam.bars.forEach(bar => { bar.pattern = getPatternForStyle(prefs.rhythmStyle, state.jam.timeSig); });
+      updateJamKitLive();
+    }
+    jamFlamHandoffActive = false; jamFlamHandoffSnapshot = null;
+    if (state.jam) scheduleJamAutosave();
+  }
+
   let jamAutosaveTimer = null;
   function scheduleJamAutosave() {
-    if (!state.jam) return;
+    if (!state.jam || jamFlamHandoffActive) return;
     clearTimeout(jamAutosaveTimer);
     jamAutosaveTimer = setTimeout(() => {
       if (window.__skipAutosaveOnUnload) return;
@@ -3544,6 +3588,14 @@
     try {
       const raw = localStorage.getItem(JAM_AUTOSAVE_KEY);
       if (raw) applyJamImportData(JSON.parse(raw));
+      if (!jamApplyUserPrefs()) {
+        // Vorherige Flamenco-Übergabe-Stände hatten Cajón + Rumba fälschlich als normale Auswahl gespeichert.
+        if (state.jam.kit === 'flamenco' && state.jam.rhythmStyle === 'rumba') {
+          state.jam.kit = 'standard'; state.jam.rhythmStyle = 'default';
+          state.jam.bars.forEach(bar => { bar.pattern = getPatternForStyle('default', state.jam.timeSig); });
+          jamSaveUserPrefs({ kit: 'standard', rhythmStyle: 'default' });
+        }
+      }
     } catch (e) {
       console.warn('Jam-Autosave konnte nicht geladen werden:', e);
     }
@@ -4123,7 +4175,7 @@
   // nicht mitsichern: Erinnerungs-Daten und gerätespezifische Leistungs-Einstellung
   const BACKUP_META_KEYS = ['guitartrainer_last_backup', 'guitartrainer_backup_snooze', 'guitartrainer_jam_perf'];
   function backupFlushJam() {
-    try { if (state.jam) localStorage.setItem(JAM_AUTOSAVE_KEY, JSON.stringify(getJamExportData())); } catch (e) {}
+    try { if (state.jam && !jamFlamHandoffActive) localStorage.setItem(JAM_AUTOSAVE_KEY, JSON.stringify(getJamExportData())); } catch (e) {}
   }
   function collectBackup() {
     backupFlushJam();
@@ -4337,7 +4389,7 @@
     });
 
     const flushJamAutosaveNow = () => {
-      if (!state.jam || window.__skipAutosaveOnUnload) return;
+      if (!state.jam || jamFlamHandoffActive || window.__skipAutosaveOnUnload) return;
       clearTimeout(jamAutosaveTimer);
       try { localStorage.setItem(JAM_AUTOSAVE_KEY, JSON.stringify(getJamExportData())); } catch (e) {}
     };
@@ -7753,8 +7805,9 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
     const kitSel = document.getElementById('jamKitSelect');
     if (kitSel) kitSel.addEventListener('change', (e) => {
-      stopJamPlayback(); // Einen laufenden Cajón-Loop beenden, damit die neue Kit-Wahl beim nächsten Start sicher greift.
+      stopJamPlayback();
       jam.kit = jamValidKit(e.target.value);
+      jamRememberUserPref('kit', jam.kit);
       updateJamKitLive();
       scheduleJamAutosave();
       renderJamModule();
@@ -7763,6 +7816,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     if (kitTop) kitTop.addEventListener('change', (e) => {
       stopJamPlayback();
       jam.kit = jamValidKit(e.target.value);
+      jamRememberUserPref('kit', jam.kit);
       updateJamKitLive();
       scheduleJamAutosave();
       renderJamModule();
@@ -7845,8 +7899,9 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
 
     document.getElementById('jamStyleSelect').addEventListener('change', (e) => {
-      stopJamPlayback(); // Keine bereits vorausgeplanten Rumba-Schläge weiterlaufen lassen.
+      stopJamPlayback();
       jam.rhythmStyle = e.target.value;
+      jamRememberUserPref('rhythmStyle', jam.rhythmStyle);
       jam.bars.forEach(bar => { bar.pattern = getPatternForStyle(jam.rhythmStyle, jam.timeSig); });
       renderJamModule();
       scheduleJamAutosave();
@@ -10867,6 +10922,8 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
 
   function updateModule() {
     const prevMod = state.lastShownMod, cameFromHome = !!state.homeWasShown;
+    const requestedMod = parseInt(moduleSelectEl.value, 10);
+    if (jamFlamHandoffActive && state.currentModule != null && MODULES[state.currentModule]?.type === 'jam' && MODULES[requestedMod]?.type !== 'jam') jamRestoreAfterFlamHandoff();
     if (!srchNav) { try { srchBackHide(); } catch (e) {} }
     state.lastShownMod = parseInt(moduleSelectEl.value);
     state.homeWasShown = false;
@@ -11647,6 +11704,11 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   function flamToJam() {
     const L = FLAM_LESSONS.find(x => x.id === flamLesson);
     flamStop();
+    if (!state.jam) initJamState();
+    jamEnsureUserPrefs();
+    clearTimeout(jamAutosaveTimer); jamAutosaveTimer = null;
+    jamFlamHandoffSnapshot = getJamExportData();
+    jamFlamHandoffActive = true;
     try { hideHome(); } catch (e) {}
     try { switchToModule(MODULES.findIndex(m => m.type === 'jam')); } catch (e) {}
     window.scrollTo(0, 0);
@@ -11661,7 +11723,6 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
         bars[i].pattern = getPatternForStyle('rumba', state.jam.timeSig || '4/4');
       }
       renderJamModule();
-      scheduleJamAutosave();
     } catch (e) {}
     showToast('🥁 Beat & Jam: Kit „🔥 Flamenco (Cajón)“ und Stil „Rumba“ sind an' + (L ? ' – weiter mit „' + L.title + '“.' : '.'));
   }
@@ -13742,6 +13803,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   }
   function showHome() {
     try { srchBackHide(); } catch (e) {}
+    try { jamRestoreAfterFlamHandoff(); } catch (e) {}
     try { stopJamPlayback(); } catch (e) {}
     try { stopTuner(); } catch (e) {}
     try { stopStrum(); } catch (e) {}
@@ -17537,7 +17599,7 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
   }
 
   // =================== Update-Hinweis: neue Version auf GitHub? ===================
-  const APP_VERSION = '2026-09-29-5';
+  const APP_VERSION = '2026-12-02-1';
   let appUpdLastCheck = 0, appUpdDismissed = '';
   function appCheckUpdate(force) {
     if (!location.protocol.startsWith('http') || !window.fetch) return;
@@ -17760,5 +17822,5 @@ html += `<details class="jam-section" data-sec="mixer" ${ui.mixer ? 'open' : ''}
     });
   }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63461ad4b49e85a',t:'MTc5NjE1MjExNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63461ad4b49e85a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63c32acedbbdc94',t:'MTc5NjIzNDA3OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63c32acedbbdc94',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
